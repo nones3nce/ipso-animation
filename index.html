@@ -1,0 +1,2334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>舰载无人机海上搜救</title>
+  <style>:root {
+  color: #152c33;
+  background: #f2f5f1;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  --ink: #152c33;
+  --muted: #4d6469;
+  --border: #d4dfdb;
+  --teal: #14645e;
+  --paper: #fbfdfa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input, textarea { font: inherit; }
+button, select { cursor: pointer; }
+button { color: inherit; }
+a { color: #145c58; text-underline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible {
+  outline: 3px solid #d78c30;
+  outline-offset: 3px;
+}
+h1, h2, h3, p, figure { margin: 0; }
+.site-header { border-bottom: 1px solid var(--border); background: #f8faf7; }
+.site-header-inner, main { max-width: 1450px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 60px); }
+.site-header-inner { height: 58px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+.brand-icon { width: 22px; height: 22px; border: 1.5px solid #37746e; border-radius: 50%; position: relative; display: inline-block; }
+.brand-icon::after { content: ""; width: 7px; height: 11px; background: #37746e; clip-path: polygon(50% 0,100% 100%,50% 72%,0 100%); transform: rotate(35deg); position: absolute; left: 6px; top: 4px; }
+.outline, .play, .view-options button, .events button, .round-controls button {
+  border: 1px solid var(--border); border-radius: 8px; min-height: 35px; padding: 5px 12px; background: #f8fbf7; font-weight: 650;
+}
+.outline:hover, .events button:hover, .round-controls button:hover { background: #e8f0ea; }
+.hero { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 25px 0 20px; }
+h1 { font-size: clamp(30px, 3.4vw, 49px); letter-spacing: -.04em; line-height: 1.19; }
+.hero p { color: var(--muted); margin-top: 7px; }
+.hero-nav { display: flex; flex-wrap: wrap; gap: 10px 19px; }
+.hero-link { white-space: nowrap; font-weight: 700; padding-bottom: 2px; text-decoration: none; border-bottom: 1px solid #a2bcb4; }
+.hero-link span { padding-inline-start: 5px; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(285px, .365fr); gap: 18px; align-items: start; }
+.player, .lesson-card, .endurance-card, .plan-card, .experiment-controls, .experiment-result { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; }
+.player { overflow: hidden; scroll-margin-top: 12px; }
+.map-header, .card-heading { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.map-header { padding: 9px 14px; min-height: 50px; }
+.map-header > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; }
+.map-header h2, .card-heading h2 { font-size: 16px; }
+#map-region, .card-heading span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#active-scene { background: #e6f1e9; border-radius: 5px; color: #155b55; padding: 1px 6px; font-size: 12px; font-weight: 700; }
+.view-options { display: flex; gap: 3px; padding: 2px; border-radius: 8px; background: #edf3ee; }
+.view-options button { border: 1px solid transparent; background: transparent; border-radius: 6px; white-space: nowrap; min-height: 28px; padding: 3px 9px; font-size: 12px; }
+.view-options button[aria-pressed="true"] { background: #fff; border-color: var(--border); color: #115b56; }
+.map-surface { position: relative; background: #0a2430; }
+#mission-map { display: block; width: 100%; height: auto; min-height: 235px; background: radial-gradient(ellipse at 56% 53%, #173a45 0%, #0b2633 69%, #0a212b 100%); font-variant-numeric: tabular-nums; }
+.map-label, .map-source, .map-key { position: absolute; border-radius: 7px; color: #d5e7e9; background: #0a2533e8; border: 1px solid #45626b; font-size: 12px; pointer-events: none; }
+.map-label { display: flex; align-items: center; gap: 7px; left: 13px; top: 12px; padding: 5px 10px; }
+.map-label i { width: 7px; height: 7px; background: #51decc; border-radius: 50%; }
+.map-source { bottom: 11px; right: 13px; padding: 4px 8px; }
+.map-key { top: 48px; left: 13px; padding: 3px 8px; font-size: 11px; }
+.layers { display: flex; flex-wrap: wrap; row-gap: 6px; column-gap: 17px; padding: 9px 14px; border-bottom: 1px solid var(--border); color: #375259; font-size: 12px; }
+.layers label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+input[type=checkbox] { accent-color: var(--teal); margin: 0; }
+.layer-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.ship-dot { background: #946810; }.air-dot { background: #146f8f; }.drift-dot { background: #a8584f; }.track-dot { background: #33785e; }.sweep-dot { background: #846f9d; }
+.controller { padding: 11px 14px 13px; }
+.transport { display: flex; align-items: center; gap: 7px; }
+.play { color: #fff; border-color: #135a55; background: #135f58; min-width: 82px; white-space: nowrap; }
+.play:hover { background: #0b4c47; }
+.speed-label { margin-left: 3px; display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+.speed-label select { color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 3px 2px; background: #fff; }
+.time-code { color: var(--muted); margin-left: auto; white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.time-code strong { color: var(--ink); font-size: 20px; }
+.scrub-wrap { margin-top: 10px; position: relative; height: 22px; display: flex; align-items: center; }
+#segments { position: absolute; left: 7px; right: 7px; height: 8px; display: flex; gap: 1px; overflow: hidden; border-radius: 10px; background: #dfe9e2; pointer-events: none; }
+#segments i { display: block; min-width: 1px; }
+#scrubber { appearance: none; width: 100%; margin: 0; height: 22px; position: relative; background: transparent; cursor: ew-resize; }
+#scrubber::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #155c57; border: 2px solid white; box-shadow: 0 0 0 1px #155c57; }
+#scrubber::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #155c57; border: 2px solid white; box-shadow: 0 0 0 1px #155c57; }
+.timeline-labels { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+#current-clock { color: #145c58; font-weight: 750; font-variant-numeric: tabular-nums; }
+.events { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.events button { padding: 3px 8px; min-height: 30px; font-size: 12px; }
+.events button[aria-current="step"], .round-controls button[aria-pressed="true"] { color: #134f4b; background: #dfeee7; border-color: #a8cabe; }
+.lesson-panel { display: grid; gap: 12px; min-width: 0; }
+.lesson-card, .endurance-card { padding: 14px; min-width: 0; }
+#phase-time, #air-time { white-space: nowrap; }
+#phase-heading { font-size: 23px; line-height: 1.26; margin: 9px 0 5px; }
+#phase-caption { font-size: 13px; color: var(--muted); min-height: 3.9em; overflow-wrap: anywhere; }
+.round-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 5px; margin-top: 11px; }
+.round-controls button { padding: 3px 2px; min-height: 29px; font-size: 12px; white-space: nowrap; }
+.detail-figure { margin-top: 9px; }
+#round-map { width: 100%; height: auto; max-height: 192px; display: block; border-radius: 9px; background: #102e3a; }
+#round-summary { margin-top: 7px; color: var(--muted); font-size: 12px; }
+.endurance-card .card-heading span { color: #1c5c56; font-size: 14px; font-weight: 750; }
+progress { display: block; width: 100%; margin: 10px 0 5px; height: 8px; border: 0; border-radius: 9px; accent-color: #27786c; overflow: hidden; }
+progress::-webkit-progress-bar { background: #e3ebe6; border-radius: 9px; }
+progress::-webkit-progress-value { background: #27786c; border-radius: 9px; }
+progress::-moz-progress-bar { background: #27786c; }
+.endurance-foot { display: flex; justify-content: space-between; gap: 7px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+.comparison { margin-top: 25px; scroll-margin-top: 12px; }
+.section-heading { margin-bottom: 10px; }
+.section-heading h2 { font-size: 24px; line-height: 1.3; }
+.section-heading p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.plan-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.plan-card { text-align: left; min-width: 0; padding: 12px 14px; }
+.plan-card[aria-pressed="true"] { border-color: #569789; background: #e9f3eb; box-shadow: inset 0 0 0 1px #569789; }
+.plan-card:hover { background: #eef5ee; }
+.plan-card strong { display: block; font-size: 15px; }
+.plan-card .metrics { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; margin: 3px 0; font-variant-numeric: tabular-nums; }
+.plan-card .metrics b { font-size: clamp(17px, 1.7vw, 24px); font-weight: 750; }
+.plan-card .metrics small, .plan-card > small { color: var(--muted); font-size: 12px; }
+.plan-cta { display: block; color: #155b55; font-size: 12px; font-weight: 700; margin-top: 7px; }
+.plan-note { margin-top: 9px; font-size: 13px; color: #3d575c; }
+.table-footnote { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.scene-note { margin-top: 9px; color: var(--muted); font-size: 12px; }
+.experiment { scroll-margin-top: 12px; margin-top: 24px; }
+.experiment-grid { display: grid; grid-template-columns: minmax(225px, .34fr) minmax(0, 1fr); gap: 13px; align-items: start; }
+.experiment-controls, .experiment-result { min-width: 0; padding: 15px; }
+.experiment h3 { line-height: 1.3; font-size: 18px; }
+.slider-field { display: grid; gap: 4px; margin-top: 13px; }
+.slider-field > span, .select-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.slider-field b, .select-field b { font-size: 14px; }
+.slider-field output, .compare-slider output { color: #155b55; font-weight: 760; font-variant-numeric: tabular-nums; }
+.slider-field small { color: var(--muted); font-size: 12px; }
+.slider-field input, .compare-slider input { width: 100%; margin: 0; accent-color: #1a7368; cursor: ew-resize; }
+.select-field { margin-top: 13px; }
+.experiment-controls select { border: 1px solid #adbfba; border-radius: 6px; background: #fff; padding: 4px 5px; color: var(--ink); }
+.spacing-field { border: 0; min-width: 0; margin: 12px 0 3px; padding: 0; }
+.spacing-field legend { font-size: 14px; font-weight: 700; padding: 0 0 5px; }
+#spacing-inputs { display: grid; gap: 5px; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
+#spacing-inputs label { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
+.experiment-actions, .experiment-transfer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
+.experiment-transfer { margin-top: 8px; }
+.experiment-actions button, .experiment-transfer button, #play-comparison { min-height: 30px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+.experiment-actions .play { min-width: 0; }
+.paired-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.paired-heading p, .experiment-details p, .experiment-footnote { color: var(--muted); font-size: 12px; }
+.paired-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.paired-card { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; min-width: 0; background: #f5f9f5; }
+.paired-card h4 { margin: 0; padding: 5px 8px; font-size: 14px; }
+.paired-card h4 span { color: var(--muted); font-size: 11px; font-weight: 500; margin-left: 4px; }
+.paired-card svg { display: block; width: 100%; aspect-ratio: 1.7; background: radial-gradient(ellipse at center, #173a45 0%, #0a2430 77%); }
+.paired-stage { padding: 5px 8px 0; color: var(--muted); font-size: 12px; }
+.experiment-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 7px; margin: 5px 0 0; padding: 0 8px; }
+.experiment-metrics dt { font-size: 11px; color: var(--muted); }
+.experiment-metrics dd { margin: 0; color: var(--ink); line-height: 1.25; font-weight: 750; font-variant-numeric: tabular-nums; }
+.limit-status { color: #155b55; font-size: 12px; font-weight: 700; margin: 6px 8px; }
+.over-limit { color: #973822; font-weight: 750; }
+.compare-slider { display: block; font-size: 13px; margin-top: 10px; }
+.compare-slider input { display: block; margin-top: 3px; }
+.compare-delta { margin-top: 8px; padding: 5px 9px; background: #e8f1ea; border-radius: 6px; color: #204e49; font-size: 12px; font-variant-numeric: tabular-nums; }
+.experiment-details { margin-top: 10px; font-size: 13px; color: #145c58; }
+.round-table-wrap { overflow-x: auto; margin-block: 5px; }
+.round-table-wrap table { border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.round-table-wrap th, .round-table-wrap td { font-size: 12px; border-bottom: 1px solid var(--border); padding: 4px 7px; white-space: nowrap; }
+.round-table-wrap th:first-child { text-align: left; }
+.experiment-footnote { margin-top: 8px; }
+.optimizer { scroll-margin-top: 12px; margin-top: 28px; }
+.optimizer-controls, .optimizer-plot, .optimizer-inspector, .optimizer-mechanism {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--paper);
+  padding: 13px;
+}
+.optimizer h3 { line-height: 1.3; font-size: 18px; }
+.trace-panel { margin-top: 12px; padding: 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--paper); }
+.trace-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.trace-controls label, .trace-slider, #trace-legend { color: var(--muted); font-size: 12px; }
+.trace-slider { display: flex; gap: 12px; align-items: center; margin-block: 10px; }
+.trace-slider output { color: var(--teal); white-space: nowrap; font-weight: 700; }
+.trace-slider input { min-width: 70px; flex: 1; accent-color: var(--teal); }
+.trace-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+.trace-layout > div { min-width: 0; }
+#trace-chart { width: 100%; display: block; }
+#trace-chart text { font-size: 11px; fill: var(--muted); }
+.trace-comment { background: #edf4ef; padding: 12px; border-radius: 8px; font-size: 13px; }
+.trace-comment h4 { margin: 0 0 6px; font-size: 17px; color: #145d53; }
+#trace-values { margin-block: 8px; font-variant-numeric: tabular-nums; }
+#trace-values p { border-top: 1px solid #d3e1d8; padding-block: 5px; overflow-wrap: anywhere; }
+#trace-pick[hidden] { display: none; }
+@media (max-width: 700px) { .trace-layout { grid-template-columns: minmax(0, 1fr); } }
+.optimizer-transport, .optimizer-settings, .front-choices, .optimizer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.optimizer-transport button, .optimizer-settings button, .front-choices button, .optimizer-actions button { min-height: 31px; padding: 4px 9px; font-size: 12px; }
+.optimizer button:disabled { opacity: .55; cursor: default; }
+.generation-slider { display: flex; align-items: center; gap: 8px; flex: 1 1 235px; padding-inline: 5px; font-size: 12px; }
+.generation-slider output { color: var(--teal); min-width: 84px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.generation-slider input { flex: 1; margin: 0; min-width: 110px; accent-color: #187469; cursor: ew-resize; }
+.optimizer-settings { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 10px; font-size: 12px; }
+.optimizer-settings label, .mechanism-heading label { white-space: nowrap; }
+.optimizer input[type=number], .optimizer select { border: 1px solid #adbfba; border-radius: 6px; background: #fff; padding: 4px 5px; color: var(--ink); }
+#ipso-seed { width: 106px; }
+.repair-option { display: inline-flex; align-items: center; gap: 4px; }
+#ipso-run-context { color: var(--muted); margin-left: auto; }
+.optimizer-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 10px; border: 1px solid #d1dfd8; border-radius: 10px; background: #eaf2eb; overflow: hidden; }
+.optimizer-summary div { padding: 8px 10px; min-width: 0; border-right: 1px solid #d1dfd8; }
+.optimizer-summary div:last-child { border-right: 0; }
+.optimizer-summary span { display: block; font-size: 12px; color: #3e5955; }
+.optimizer-summary strong { display: block; color: #155b55; font-size: 20px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.optimizer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, .43fr); gap: 10px; align-items: start; }
+.optimizer-plot, .optimizer-inspector { min-width: 0; }
+.plot-view-label { font-size: 12px; white-space: nowrap; }
+#ipso-plot { display: block; width: 100%; overflow: visible; color: #38555a; font-variant-numeric: tabular-nums; }
+#ipso-plot text { font-size: 11px; fill: currentColor; }
+.plot-line, .plot-axis { vector-effect: non-scaling-stroke; fill: none; stroke: #d7e3dd; }
+.plot-axis { stroke: #809c95; }
+.front-line { fill: none; stroke: #147266; stroke-width: 2; }
+.plot-point { cursor: pointer; }
+.plot-point.particle > circle:not(.plot-hit):not(.plot-selected) { fill: #547e84; opacity: .72; }
+.plot-point.feasible > path { fill: #166d60; stroke: #fbfdfa; stroke-width: 1; }
+.plot-point.exploration > rect { fill: #fdf7e8; stroke: #9a6020; stroke-width: 1.8; }
+.plot-hit { fill: transparent; }
+.plot-selected, .plot-leader, .plot-raw { pointer-events: none; fill: none; stroke: #1b6960; stroke-width: 2; }
+.plot-leader { stroke: #89551c; stroke-dasharray: 2.5 2; }
+.plot-raw, .plot-repair { stroke: #a35332; }
+.plot-repair { pointer-events: none; stroke-dasharray: 3 3; stroke-width: 1.4; fill: none; }
+.optimizer-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; padding: 0; margin: 5px 0 10px; color: #375259; font-size: 12px; }
+.optimizer-legend li { display: flex; align-items: center; gap: 5px; }
+.plot-help { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+.point-symbol { display: inline-block; width: 8px; height: 8px; }
+.candidate-symbol { border-radius: 50%; background: #547e84; }
+.feasible-symbol { background: #166d60; transform: rotate(45deg); }
+.exploration-symbol { border: 1.5px solid #9a6020; background: #fdf7e8; }
+.leader-symbol { border: 1.5px dashed #89551c; border-radius: 50%; width: 11px; height: 11px; }
+.ipso-picker { display: grid; gap: 4px; font-size: 12px; color: var(--muted); margin-block: 7px; }
+.ipso-picker select { width: 100%; min-width: 0; }
+#ipso-map { display: block; width: 100%; aspect-ratio: 1.65; border-radius: 7px; background: radial-gradient(ellipse at center, #173a45 0%, #0a2430 77%); }
+.optimizer-inspector .experiment-metrics { background: #edf4ef; border-radius: 7px; padding-block: 6px; margin-top: 8px; }
+#ipso-decision, #ipso-feasibility, #ipso-repair-detail { font-size: 12px; margin-top: 5px; }
+#ipso-feasibility:not(.over-limit) { color: #155b55; font-weight: 650; }
+#ipso-repair-detail { color: #714424; }
+#ipso-repair-detail p { margin-top: 4px; }
+#ipso-repair-steps { padding-left: 23px; margin: 4px 0 5px; }
+.optimizer-actions { margin-top: 10px; }
+.optimizer-mechanism { margin-top: 10px; font-size: 13px; }
+.optimizer-mechanism > p { color: var(--muted); margin-top: 6px; }
+.mechanism-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; color: var(--muted); margin-block: 6px; }
+#ipso-probabilities { max-width: 740px; }
+.probability-row { display: grid; grid-template-columns: minmax(55px, .36fr) repeat(2, minmax(0, 1fr)); align-items: center; column-gap: 9px; padding: 4px 6px; border-bottom: 1px solid #dce7e0; }
+.probability-header { color: var(--muted); font-size: 12px; }
+.probability-cell { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.probability-cell > span { min-width: 35px; text-align: right; font-size: 12px; }
+.probability-track { height: 6px; border-radius: 8px; overflow: hidden; background: #e0eae3; display: block; flex: 1; }
+.probability-track i { display: block; height: 100%; background: #587d82; border-radius: inherit; }
+.probability-cell:last-child .probability-track i { background: #177367; }
+.guide-spacing { background: #e9f3eb; }
+summary { cursor: pointer; font-weight: 650; }
+footer { padding-block: 20px 25px; color: var(--muted); font-size: 12px; }
+footer p + p { margin-top: 4px; }
+dialog { color: var(--ink); background: var(--paper); width: min(650px, calc(100% - 24px)); padding: 0; border: 1px solid var(--border); border-radius: 15px; max-height: min(88vh, 850px); }
+dialog::backdrop { background: #09232cb3; }
+#editor-form { display: flex; flex-direction: column; max-height: min(86vh, 840px); }
+.editor-header, .editor-footer { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.editor-header { border-bottom: 1px solid var(--border); }
+.editor-header p { color: var(--muted); font-size: 13px; }
+.editor-footer { border-top: 1px solid var(--border); }
+.editor-body { padding: 14px 16px; overflow: auto; display: grid; gap: 11px; }
+.editor-body label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+.editor-body label input:not([type=checkbox]), .editor-body label textarea, .editor-body label select { padding: 7px; background: #fff; border: 1px solid #aabeb8; border-radius: 5px; color: var(--ink); min-width: 0; width: 100%; }
+.editor-body textarea { resize: vertical; }
+.editor-body fieldset { border: 1px solid var(--border); border-radius: 7px; min-width: 0; }
+#editor-pauses { display: flex; flex-wrap: wrap; gap: 8px 13px; }
+#editor-pauses label { display: inline-flex; align-items: center; }
+#editor-captions { display: grid; gap: 8px; margin-top: 8px; }
+.editor-transfer { display: flex; gap: 7px; }
+#editor-status { color: #85471b; font-size: 13px; min-height: 19px; }
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lesson-panel { grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); align-items: start; }
+  .experiment-grid { grid-template-columns: minmax(0, 1fr); }
+  .optimizer-grid { grid-template-columns: minmax(0, 1fr) minmax(210px, .52fr); }
+}
+@media (max-width: 540px) {
+  .hero { align-items: start; flex-direction: column; gap: 5px; }
+  .hero-link { font-size: 13px; }
+  .lesson-panel, .plan-cards { grid-template-columns: 1fr; }
+  .transport { gap: 4px; flex-wrap: wrap; }
+  .transport button { padding-inline: 7px; min-width: auto; font-size: 13px; }
+  .time-code strong { font-size: 16px; }
+  .map-source { font-size: 10px; }
+  .map-key { top: 44px; font-size: 10px; }
+  .layers { column-gap: 11px; }
+  .experiment-controls, .experiment-result { padding: 11px; }
+  .experiment-metrics { gap: 4px; }
+  .experiment-metrics dd { font-size: 13px; }
+  .paired-card svg { aspect-ratio: 1.12; }
+  .optimizer-grid { grid-template-columns: minmax(0, 1fr); }
+  .optimizer-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .optimizer-summary div:nth-child(-n+2) { border-bottom: 1px solid #d1dfd8; }
+  .optimizer-summary div:nth-child(even) { border-right: 0; }
+  .optimizer-summary strong { font-size: 17px; }
+  .optimizer-plot, .optimizer-inspector, .optimizer-controls { padding: 10px; }
+  .optimizer .paired-heading { flex-wrap: wrap; }
+  #ipso-run-context { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"></span> 远海搜救课堂</div>
+      <button id="open-editor" class="outline" type="button">教师编辑</button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="lesson-title">
+      <div>
+        <h1 id="lesson-title"></h1>
+        <p id="lesson-subtitle"></p>
+      </div>
+      <nav class="hero-nav" aria-label="课程导航">
+        <a href="#comparison" class="hero-link">三个方案</a>
+        <a href="#experiment" class="hero-link">参数实验</a>
+        <a href="#optimizer" class="hero-link">算法演示 <span aria-hidden="true">↓</span></a>
+      </nav>
+    </section>
+
+    <section class="workspace" aria-label="搜救任务演示">
+      <div id="player-panel" class="player">
+        <div class="map-header">
+          <div><h2>任务海图</h2><span id="active-scene"></span><span id="map-region">搜索海域</span></div>
+          <div class="view-options" role="group" aria-label="海图视角">
+            <button type="button" data-view="auto" aria-pressed="true">自动</button>
+            <button type="button" data-view="mission" aria-pressed="false">全程</button>
+            <button type="button" data-view="search" aria-pressed="false">搜索区</button>
+          </div>
+        </div>
+        <div class="map-surface">
+          <svg id="mission-map" viewBox="0 0 880 430" role="img" aria-label="海图：母船、无人机、目标预测中心及四轮航迹"></svg>
+          <div class="map-label"><i></i><span id="map-phase">第 1 轮</span></div>
+            <div class="map-key">搜索航迹：实线已飞</div>
+            <div id="map-source" class="map-source"></div>
+        </div>
+        <div class="layers" aria-label="海图图层">
+          <label><input data-layer="ship" type="checkbox" checked><span class="layer-dot ship-dot"></span>母船</label>
+          <label><input data-layer="aircraft" type="checkbox" checked><span class="layer-dot air-dot"></span>无人机</label>
+          <label><input data-layer="field" type="checkbox" checked><span class="layer-dot drift-dot"></span>目标概率区</label>
+          <label><input data-layer="tracks" type="checkbox" checked><span class="layer-dot track-dot"></span>搜索航迹</label>
+          <label><input data-layer="sweep" type="checkbox"><span class="layer-dot sweep-dot"></span>有效扫宽</label>
+        </div>
+        <div class="controller">
+          <div class="transport">
+            <button id="play" class="play" type="button">▶ 播放</button>
+            <button id="restart" class="outline" type="button">回到开头</button>
+            <label class="speed-label">倍速 <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+            <div class="time-code"><strong id="mission-time"></strong><span id="total-time"></span></div>
+          </div>
+          <div class="scrub-wrap">
+            <div id="segments" aria-hidden="true"></div>
+            <input id="scrubber" type="range" min="0" max="9.7" step="any" aria-label="接警后任务时间">
+          </div>
+          <div class="timeline-labels"><span>接警 06:00</span><span id="current-clock"></span><span id="recovery-clock"></span></div>
+          <nav id="event-buttons" class="events" aria-label="跳转至任务节点"></nav>
+          <p id="scene-note" class="scene-note"></p>
+        </div>
+      </div>
+
+      <aside class="lesson-panel" aria-label="任务讲解">
+        <section class="lesson-card">
+          <div class="card-heading"><h2>任务讲解</h2><span id="phase-time"></span></div>
+          <h3 id="phase-heading"></h3>
+          <p id="phase-caption"></p>
+          <div id="round-controls" class="round-controls" role="group" aria-label="查看单轮航迹"></div>
+          <figure class="detail-figure">
+            <svg id="round-map" viewBox="0 0 340 180" role="img" aria-label="单轮扩展方形航迹"></svg>
+            <figcaption id="round-summary"></figcaption>
+          </figure>
+        </section>
+        <section class="endurance-card" aria-labelledby="endurance-title">
+          <div class="card-heading"><h2 id="endurance-title">无人机续航</h2><span id="air-time"></span></div>
+          <progress id="endurance" max="9" value="0" aria-label="已用飞行续航"></progress>
+          <div class="endurance-foot"><span id="remaining"></span><span>放飞后开始计时</span></div>
+        </section>
+      </aside>
+    </section>
+
+    <section id="comparison" class="comparison" aria-labelledby="comparison-title">
+      <div class="section-heading"><div><h2 id="comparison-title">三个搜救方案</h2><p>数值来自论文表 6。点击任一方案，切换到对应动画。</p></div></div>
+      <div id="plan-cards" class="plan-cards"></div>
+      <div id="plan-note" class="plan-note" aria-live="polite"></div>
+      <p class="table-footnote">* 折中方案保留原表总时间 6.8 h，动画按分项合计 7.8 h 播放。</p>
+    </section>
+
+    <section id="experiment" class="experiment" aria-labelledby="experiment-title">
+      <div class="section-heading">
+        <div><h2 id="experiment-title">参数实验</h2><p>先固定方案 A，再改变方案 B 的一个参数，观察两套方案的变化。</p></div>
+      </div>
+      <div class="experiment-grid">
+        <div class="experiment-controls">
+          <h3>编辑方案 B</h3>
+          <label class="slider-field">
+            <span><b>放飞时间</b><output id="release-value" for="release-input"></output></span>
+            <input id="release-input" type="range" min="0" max="6" step="0.1">
+            <small>0–6 h · 从接警后开始计算</small>
+          </label>
+          <label class="select-field"><b>搜索轮数</b><select id="round-count"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <fieldset class="spacing-field"><legend>各轮航线间距</legend><div id="spacing-inputs"></div></fieldset>
+          <label class="slider-field">
+            <span><b>不确定性增长 λ</b><output id="growth-value" for="growth-input"></output></span>
+            <input id="growth-input" type="range" min="0.01" max="0.3" step="0.01">
+            <small>λ 越大，目标概率热区扩散得越快。</small>
+          </label>
+          <div class="experiment-actions">
+            <button id="play-experiment" class="play" type="button">在海图播放 B</button>
+            <button id="pin-baseline" class="outline" type="button">将 B 存为对照 A</button>
+            <button id="reset-experiment" class="outline" type="button">重置 B</button>
+          </div>
+          <div class="experiment-transfer">
+            <button id="import-experiment" class="outline" type="button">导入 A/B</button>
+            <button id="export-experiment" class="outline" type="button">导出 A/B</button>
+            <input id="experiment-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="experiment-status" class="scene-note" role="status"></p>
+        </div>
+
+        <div class="experiment-result">
+          <div class="paired-heading">
+            <div><h3>并排对照</h3><p>两幅海图使用相同的任务时刻和比例尺。</p></div>
+            <button id="play-comparison" class="outline" type="button">▶ 同步播放</button>
+          </div>
+          <div class="paired-maps">
+            <article class="paired-card"><h4>方案 A <span>固定对照</span></h4><svg id="compare-map-a" viewBox="155 0 570 430" role="img" aria-label="方案 A 的搜救航迹"></svg><div id="compare-stats-a"></div></article>
+            <article class="paired-card"><h4>方案 B <span>当前参数</span></h4><svg id="compare-map-b" viewBox="155 0 570 430" role="img" aria-label="方案 B 的搜救航迹"></svg><div id="compare-stats-b"></div></article>
+          </div>
+          <label class="compare-slider">接警后 <output id="compare-time" for="compare-scrubber"></output><input id="compare-scrubber" type="range" min="0" step="any" aria-label="对照播放时刻"></label>
+          <p id="compare-delta" class="compare-delta"></p>
+          <details class="experiment-details">
+            <summary>查看方案 B 的逐轮探测计算</summary>
+            <div class="round-table-wrap"><table><thead><tr><th scope="col">轮次</th><th scope="col">开搜时刻</th><th scope="col">搜索耗时</th><th scope="col">目标落入区内</th><th scope="col">区内探测</th><th scope="col">单轮探测</th><th scope="col">累计新增</th></tr></thead><tbody id="round-table"></tbody></table></div>
+            <p>先用该轮中点时刻的概率场估算目标落入航迹包络的概率，再乘上区内探测概率 <i>1 − exp(−g/d)</i>。每轮只从前几轮尚未探测的部分贡献增量。</p>
+          </details>
+        </div>
+      </div>
+      <p class="experiment-footnote">教学模拟采用简化漂移、固定航速、14 海里搜索方框及 1 海里有效扫宽。超出 9 小时续航的方案仍可预览预计路径，界面会标出超限。</p>
+    </section>
+
+    <section id="optimizer" class="optimizer" aria-labelledby="optimizer-title">
+      <div class="section-heading">
+        <div><h2 id="optimizer-title">IPSO 算法演示</h2><p>每个粒子是一套搜救方案。逐代查看它怎样改变放飞时机、轮数和航线间距。</p></div>
+      </div>
+      <div class="optimizer-controls">
+        <div class="optimizer-transport" role="group" aria-label="迭代播放">
+          <button id="ipso-play" class="play" type="button">▶ 连续迭代</button>
+          <button id="ipso-prev" class="outline" type="button">上一代</button>
+          <button id="ipso-next" class="outline" type="button">下一代</button>
+          <label class="generation-slider" for="ipso-generation"><output id="ipso-generation-label"></output><input id="ipso-generation" type="range" min="0" step="1"></label>
+        </div>
+        <form id="ipso-settings" class="optimizer-settings">
+          <label>随机种子 <input id="ipso-seed" type="number" min="0" max="4294967295" step="1" required></label>
+          <label>收紧速度 γ <select id="ipso-gamma"><option>0.5</option><option>1</option><option>1.5</option><option>2</option><option>3</option></select></label>
+          <label class="repair-option"><input id="ipso-repair" type="checkbox" checked> 启用续航修复</label>
+          <button class="outline" type="submit">重新初始化</button>
+          <span id="ipso-run-context"></span>
+        </form>
+      </div>
+
+      <section class="trace-panel" aria-labelledby="trace-title">
+        <div class="paired-heading"><div><h3 id="trace-title">一代是怎样算出来的？</h3><p>本版本使用 56 个粒子。前沿比较逐点播放，每个候选停留 2.2 秒，也可用「下一步」自己掌握节奏。</p></div></div>
+        <div class="trace-controls">
+          <button id="trace-play" class="play" type="button">播放计算过程</button>
+          <button id="trace-back" class="outline" type="button">上一步</button>
+          <button id="trace-next" class="outline" type="button">下一步</button>
+          <label>跳到 <select id="trace-section"></select></label>
+          <label>跟踪 <select id="trace-particle"></select></label>
+          <label><input type="checkbox" id="trace-continue"> 接着播放下一代</label>
+        </div>
+        <label class="trace-slider"><output id="trace-count"></output><input type="range" id="trace-frame" min="0" step="1" aria-label="本代计算步骤"></label>
+        <div class="trace-layout"><div><svg id="trace-chart" role="img" aria-label="计算动画，横轴总任务时间，纵轴累计探测指标"></svg><p id="trace-legend"></p></div>
+        <div class="trace-comment"><h4 id="trace-heading"></h4><p id="trace-description"></p><div id="trace-values"></div><button type="button" class="outline" id="trace-pick" hidden>查看此候选与航迹</button></div></div>
+      </section>
+      <div class="optimizer-summary" aria-label="本代寻优数据">
+        <div><span>本代容许超限 ε</span><strong id="ipso-eps"></strong></div>
+        <div><span>严格可行档案</span><strong id="ipso-feasible"></strong></div>
+        <div><span>探索档案</span><strong id="ipso-exploration"></strong></div>
+        <div><span>本代续航修复</span><strong id="ipso-repaired"></strong></div>
+      </div>
+
+      <div class="optimizer-grid">
+        <div class="optimizer-plot">
+          <div class="paired-heading">
+            <div><h3>时间与探测指标</h3><p id="ipso-leader"></p></div>
+            <label class="plot-view-label">视图 <select id="ipso-view"><option value="all">全部候选</option><option value="front">聚焦可行前沿</option></select></label>
+          </div>
+          <svg id="ipso-plot" viewBox="0 0 740 375" role="group" aria-label="候选方案散点图。可点击图中的点或使用方案下拉菜单。"></svg>
+          <ul class="optimizer-legend" aria-label="散点图图例">
+            <li><i class="point-symbol candidate-symbol"></i> 本代粒子</li>
+            <li><i class="point-symbol feasible-symbol"></i> 可行前沿</li>
+            <li><i class="point-symbol exploration-symbol"></i> 探索档案</li>
+            <li><i class="point-symbol leader-symbol"></i> 本代引导者</li>
+          </ul>
+          <p class="plot-help">越靠左越快，越靠上探测指标越高。可行前沿上的每个方案都在两项指标之间作了取舍。</p>
+          <div class="front-choices" role="group" aria-label="定位可行代表方案">
+            <button class="outline" type="button" data-representative="fastest">最快</button>
+            <button class="outline" type="button" data-representative="balanced">折中</button>
+            <button class="outline" type="button" data-representative="highest">最高探测</button>
+            <button class="outline" id="ipso-repair-example" type="button">查看一个修复示例</button>
+          </div>
+        </div>
+        <aside class="optimizer-inspector" aria-label="候选方案详情">
+          <h3>查看一个方案</h3>
+          <label class="ipso-picker">选择散点或方案<select id="ipso-candidate"></select></label>
+          <svg id="ipso-map" viewBox="155 0 570 430" role="img" aria-label="所选方案的搜索航迹"></svg>
+          <dl class="experiment-metrics" id="ipso-metrics"></dl>
+          <p id="ipso-decision"></p>
+          <p id="ipso-feasibility"></p>
+          <details id="ipso-repair-detail"><summary>查看修复前后</summary><p id="ipso-before"></p><ol id="ipso-repair-steps"></ol></details>
+          <div class="optimizer-actions">
+            <button id="ipso-replay" class="play" type="button">在海图回放</button>
+            <button id="ipso-send" class="outline" type="button">送入方案 B</button>
+          </div>
+        </aside>
+      </div>
+
+      <details class="optimizer-mechanism">
+        <summary>查看间距的抽样概率</summary>
+        <div class="mechanism-heading"><p id="ipso-learning-note"></p><label>查看 <select id="ipso-round"><option value="0">第 1 轮</option><option value="1">第 2 轮</option><option value="2">第 3 轮</option><option value="3">第 4 轮</option></select></label></div>
+        <div id="ipso-probabilities"></div>
+      </details>
+      <details class="optimizer-mechanism">
+        <summary>怎样理解可行档案和探索档案？</summary>
+        <p>飞行时间在 9 小时以内的候选才能进入严格可行档案。早期，飞行超限量小于等于 ε 的候选也有机会进入探索档案，供粒子寻找附近的方案。两份档案各自保留有取舍价值的方案。γ 越大，ε 越早收紧。</p>
+      </details>
+      <p class="experiment-footnote">教学版基于同一简化搜救模型。续航超限量作为约束违反量，允许少量超限样本在早期参与探索。最终可选前沿由符合 9 小时续航的方案组成。</p>
+    </section>
+
+    <footer>
+      <p>高探测方案的四轮航迹按图 8 重绘。其余两套的搜索航迹，以及三套方案的母船路径、返航连线和概率热区，均为教学重建。</p>
+      <p>累计探测为近似模型指标。论文方案与参数实验的读数分别标注。 <a id="paper-link">查看论文来源</a></p>
+    </footer>
+  </main>
+
+  <dialog id="editor">
+    <form id="editor-form" novalidate>
+      <div class="editor-header"><div><h2>教师编辑</h2><p>自定义课堂文字、打开时刻和自动暂停点。</p></div><button id="close-editor" class="outline" type="button" aria-label="关闭教师编辑">关闭</button></div>
+      <div class="editor-body">
+        <label>课件标题<input name="title" maxlength="70" required></label>
+        <label>课件简介<textarea name="subtitle" rows="2" maxlength="220" required></textarea></label>
+        <label>打开课件时显示的阶段<select name="start" id="editor-start"></select></label>
+        <fieldset><legend>自动暂停点</legend><div id="editor-pauses"></div></fieldset>
+        <details><summary>编辑各阶段讲解</summary><div id="editor-captions"></div></details>
+        <div class="editor-transfer">
+          <button id="import-lesson" class="outline" type="button">导入配置</button>
+          <button id="export-lesson" class="outline" type="button">导出配置</button>
+          <input id="lesson-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p id="editor-status" role="status"></p>
+      </div>
+      <div class="editor-footer"><button id="restore-lesson" class="outline" type="button">载入原始配置</button><button class="play" type="submit">保存并应用</button></div>
+    </form>
+  </dialog>
+  <script>(function () {
+'use strict';
+const paper = {
+  endurance: 9,
+  article: 'https://doi.org/10.1016/j.oceaneng.2026.126472',
+  plans: [
+    { title: '快速响应', time: 4.4, score: 14.03, release: 0, spacing: [2], demo: [[2.4, 3.6]] },
+    { title: '折中方案', time: 6.8, playbackEnd: 7.8, score: 80.78, release: 0.3, spacing: [1, 1.3], demo: [[2.8, 5.5], [5.6, 7.7]] },
+    { title: '高探测指标', time: 9.7, score: 88.65, release: 0.7, spacing: [1, 2, 2, 5] },
+  ],
+  // Centerline coordinates, in nautical miles, approximately traced from Fig. 8.
+  // The displayed flight lengths are the separately reported values in that figure.
+  rounds: [
+    { start: 3.2, end: 5.1, spacing: 1, length: 89.2, color: '#4ad9f7', path: [
+      [37.8,-207.4],[38.8,-207.4],[38.8,-208.4],[36.8,-208.4],[36.8,-206.4],
+      [39.8,-206.4],[39.8,-209.4],[35.8,-209.4],[35.8,-205.4],[40.8,-205.4],
+      [40.8,-210.4],[34.8,-210.4],[34.8,-204.4],[41.8,-204.4],[41.8,-211.4],
+      [33.8,-211.4],[33.8,-203.4],[42.8,-203.4],[42.8,-211.6],
+    ] },
+    { start: 5.2, end: 6.5, spacing: 2, length: 59.3, color: '#ffa86a', path: [
+      [38,-206.55],[40,-206.55],[40,-208.55],[36,-208.55],[36,-204.55],
+      [42,-204.55],[42,-210.55],[34,-210.55],[34,-202.55],[44,-202.55],[44,-211.95],
+    ] },
+    { start: 6.6, end: 8.5, spacing: 2, length: 90.1, color: '#87dc9a', path: [
+      [38.1,-205.95],[40,-205.95],[40,-207.8],[36.25,-207.8],[36.25,-204.1],
+      [41.85,-204.1],[41.85,-209.65],[34.4,-209.65],[34.4,-202.25],[43.7,-202.25],
+      [43.7,-211.47],[32.57,-211.47],[32.57,-200.4],[45.1,-200.4],
+    ] },
+    { start: 8.7, end: 9.6, spacing: 5, length: 43.2, color: '#f3a4ba', path: [
+      [38.25,-205],[43.25,-205],[43.25,-210],[33.25,-210],[33.25,-200],[46.45,-200],
+    ] },
+  ],
+  // The overview and recovery paths are illustrative. A near-search waypoint
+  // anchors the last stretch to the mothership position depicted in Fig. 8E.
+  ship: [
+    [0,0,0],[0.7,4.2,-22.5],[3.2,18.6,-103.7],
+    [5.9,34.2,-188.6],[8.1,36.5,-197],[9.7,38.5,-198.6],
+  ],
+  drift: [
+    [0,37.25,-208.9],[3.2,37.8,-207.4],[5.2,38,-206.55],[6.6,38.1,-205.95],
+    [8.7,38.25,-205],[12,38.56,-203.6],[17,39.08,-201.52],
+  ],
+};
+
+const simulation = {
+  cruiseSpeed: 165 / 1.852,
+  searchSpeed: 90 / 1.852,
+  shipSpeed: 33,
+  sweep: 1,
+  searchArea: 14,
+  spacings: [1, 1.3, 2, 3, 4, 5],
+  limits: { release: [0, 6], growth: [0.01, 0.3], rounds: [1, 4] },
+  defaults: { release: 0.7, growth: 0.12, spacing: [2, 3] },
+};
+
+const roundColors = paper.rounds.map(round => round.color);
+
+const defaultLesson = {
+  version: 2,
+  title: '舰载无人机海上搜救',
+  subtitle: '比较三套搜救方案，再亲手调整放飞时机、搜索轮数与航线间距。',
+  start: 'm1',
+  pauses: [],
+  captions: {
+    alert: '从接警起，母船向遇险海域航行，遇险船的预测位置也在随时间漂移。',
+    launch: '无人机从航行中的母船放飞，飞向首轮搜索区域。此时开始计算飞行续航。',
+    m1: '从预测中心附近开始，航迹逐步向外扩展。打开有效扫宽，观察航线之间留下多少间隙。',
+    transfer2: '首轮结束，无人机转向新的搜索起点。目标的预测中心仍在移动。',
+    m2: '对比前一轮，观察搜索起点和航线间距如何影响搜索范围。',
+    transfer3: '无人机从第二轮终点转场，前往随漂移更新的下一轮搜索起点。',
+    m3: '找出这一轮与上一轮在起点和外圈范围上的差异，再查看用了多少飞行时间。',
+    transfer4: '飞向下一轮的起点。搜索计划还要留出飞往母船的时间。',
+    m4: '观察最后一轮走过的航段，并在续航条上查看留给返航的时间。',
+    return: '无人机结束搜索，从最后一轮终点飞往母船的预计回收位置。',
+    done: '总时间从接警算到回收。无人机飞行时间从放飞起算，可以在续航条上比较两者。',
+  },
+};
+
+const priorDefaultText = {
+  subtitle: '跟随母船和无人机，观察一场远海搜救如何在有限续航内完成四轮搜索。',
+  m1: '从预测中心附近开始，每飞两段，航段变得更长。观察 1 海里间距如何形成较密的航迹。',
+  m2: '第二轮把间距扩大到 2 海里。对比第一轮，观察航线的疏密和搜索位置。',
+  m3: '第三轮仍用 2 海里间距。对照第二轮，找出这两轮在起点和外圈范围上的差异。',
+  transfer4: '最后一次轮间转场。搜索计划还要留出飞往母船的时间。',
+  m4: '最后一轮的间距是 5 海里。观察它用较少的航段扫过较宽的范围。',
+  done: '接警到回收共 9.7 小时，其中无人机从放飞到回收占 9.0 小时。',
+};
+
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const mix = (a, b, fraction) => a + (b - a) * fraction;
+const mixPoint = (a, b, fraction) => a.map((coordinate, i) => mix(coordinate, b[i], fraction));
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const pathLength = path => path.slice(1).reduce((sum, point, i) => sum + distance(path[i], point), 0);
+const timelineTime = (time, end) => time >= end - 1e-9 ? end : clamp(time, 0, end);
+
+function sampleWaypoints(points, time) {
+  const index = points.findIndex(point => point[0] > time);
+  if (index === 0) return points[0].slice(1);
+  if (index === -1) return points.at(-1).slice(1);
+  const [start, ...a] = points[index - 1];
+  const [end, ...b] = points[index];
+  return mixPoint(a, b, (time - start) / (end - start));
+}
+
+function partialPath(path, fraction) {
+  const total = pathLength(path);
+  if (total === 0) return [path[0]];
+  let remaining = total * clamp(fraction, 0, 1);
+  const result = [path[0]];
+  for (let i = 1; i < path.length; i += 1) {
+    const length = distance(path[i - 1], path[i]);
+    if (length > 0 && remaining <= length) {
+      result.push(mixPoint(path[i - 1], path[i], remaining / length));
+      break;
+    }
+    result.push(path[i]);
+    remaining -= length;
+  }
+  return result;
+}
+
+function expandingSquare(center, spacing, halfWidth = Infinity, lengthLimit = Infinity) {
+  const headings = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+  const path = [center];
+  let remaining = lengthLimit;
+  for (let leg = 0; remaining > 1e-8; leg += 1) {
+    const previous = path.at(-1);
+    const [dx, dy] = headings[leg % 4];
+    const axis = dx ? 0 : 1;
+    const sign = dx || dy;
+    const available = halfWidth - sign * (previous[axis] - center[axis]);
+    const fullLeg = spacing * (1 + Math.floor(leg / 2));
+    const length = Math.min(fullLeg, available, remaining);
+    if (length <= 1e-8) break;
+    path.push([previous[0] + dx * length, previous[1] + dy * length]);
+    remaining -= length;
+    if (length < fullLeg) break;
+  }
+  return path;
+}
+
+function makeScene(data) {
+  const { release, end, rounds, ship } = data;
+  const launchPoint = sampleWaypoints(ship, release);
+  const recoveryPoint = sampleWaypoints(ship, end);
+  const phases = [
+    { id: 'alert', title: '接警出航', at: 0, type: 'ship' },
+    { id: 'launch', title: '放飞转场', at: release, type: 'transit' },
+  ];
+  const flights = rounds.flatMap((round, index) => {
+    const previous = rounds[index - 1];
+    if (previous) phases.push({ id: 'transfer' + (index + 1), title: '转场至第 ' + (index + 1) + ' 轮', at: previous.end, type: 'transit' });
+    phases.push({ id: 'm' + (index + 1), title: '第 ' + (index + 1) + ' 轮', at: round.start, type: 'search', round: index });
+    return [
+      { start: previous?.end ?? release, end: round.start, path: [previous?.path.at(-1) ?? launchPoint, round.path[0]], type: 'transit' },
+      { ...round, type: 'search' },
+    ];
+  });
+  const last = rounds.at(-1);
+  phases.push({ id: 'return', title: '返航', at: last.end, type: 'recovery' }, { id: 'done', title: '完成回收', at: end, type: 'recovery' });
+  flights.push({ start: last.end, end, path: [last.path.at(-1), recoveryPoint], type: 'recovery' });
+  const points = rounds.flatMap(round => round.path);
+  const xs = points.map(point => point[0]);
+  const ys = points.map(point => point[1]);
+  const searchView = {
+    cx: (Math.max(...xs) + Math.min(...xs)) / 2,
+    cy: (Math.max(...ys) + Math.min(...ys)) / 2,
+    h: Math.max(23.6, Math.max(...ys) - Math.min(...ys) + 10, (Math.max(...xs) - Math.min(...xs) + 10) * 0.75),
+  };
+  return { ...data, endurance: paper.endurance, sweep: simulation.sweep, phases, flights, launchPoint, searchView, airDuration: end - release };
+}
+
+const paperScenes = paper.plans.map(plan => makeScene({
+  title: plan.title,
+  kind: 'paper',
+  note: plan.playbackEnd
+    ? '按表 6 分项播放，共 7.8 h。原表总时间列为 6.8 h；轮间时间与航迹为教学示意。'
+    : plan.demo ? '按表 6 分项播放；首轮航迹和回收路径为教学示意。' : '按图 8 和表 6 播放；四轮搜索航迹按图 8 近似重绘。',
+  mapSource: plan.demo ? '教学重建 · 表 6' : '教学海图 · 航迹据图 8 重绘',
+  end: plan.playbackEnd ?? plan.time,
+  release: plan.release,
+  rounds: plan.demo ? plan.demo.map(([start, end], index) => {
+    const spacing = plan.spacing[index];
+    const length = (end - start) * simulation.searchSpeed;
+    return { start, end, spacing, length, color: roundColors[index], path: expandingSquare(sampleWaypoints(paper.drift, start), spacing, Infinity, length) };
+  }) : paper.rounds,
+  growth: 0.5,
+  ship: paper.ship,
+  drift: paper.drift,
+}));
+
+function frameAt(scene, time) {
+  const phase = scene.phases.findLast(event => event.at <= time);
+  const ship = sampleWaypoints(scene.ship, time);
+  const target = sampleWaypoints(scene.drift, time);
+  const flight = scene.flights.find(segment => time >= segment.start && time < segment.end);
+  const aircraft = flight ? partialPath(flight.path, (time - flight.start) / (flight.end - flight.start)).at(-1) : ship;
+  return {
+    phase, ship, target, aircraft,
+    airTime: clamp(time - scene.release, 0, scene.airDuration),
+    sigma: 1 + scene.growth * time,
+    completed: scene.rounds.filter(round => round.end <= time).length,
+  };
+}
+
+function clock(time) {
+  const minutes = Math.round(time * 60) + 360;
+  const hhmm = `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  return minutes >= 1440 ? '次日 ' + hhmm : hhmm;
+}
+
+function decimal(value) {
+  return value.toFixed(1);
+}
+
+
+// Standard normal CDF, using an approximation accurate to about 1e-7.
+function normalCdf(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const tail = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * t *
+    (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return x < 0 ? tail : 1 - tail;
+}
+
+function searchContainment(path, time, growth) {
+  const center = path[0];
+  const mean = sampleWaypoints(paper.drift, time);
+  const sigma = 1 + growth * time;
+  const half = simulation.searchArea / 2;
+  const padding = simulation.sweep / 2;
+  return [0, 1].reduce((product, axis) => {
+    const coords = path.map(point => point[axis]);
+    const near = center[axis] - half;
+    const far = center[axis] + half;
+    const min = Math.max(near, Math.min(...coords) - padding);
+    const max = Math.min(far, Math.max(...coords) + padding);
+    const cdf = x => normalCdf((x - mean[axis]) / sigma);
+    return product * clamp((cdf(max) - cdf(min)) / (cdf(far) - cdf(near)), 0, 1);
+  }, 1);
+}
+
+function validExperiment(value) {
+  const { release, growth, spacing } = value ?? {};
+  const inRange = (number, [min, max]) => typeof number === 'number' && number >= min && number <= max;
+  if (!inRange(release, simulation.limits.release) || !inRange(growth, simulation.limits.growth) ||
+      !Array.isArray(spacing) || !inRange(spacing.length, simulation.limits.rounds) ||
+      !spacing.every(item => simulation.spacings.includes(item))) {
+    throw new Error('实验参数超出范围，或航线间距选项无效。');
+  }
+  return { release: Number(release.toFixed(1)), growth: Number(growth.toFixed(2)), spacing: [...spacing] };
+}
+
+function simulateMission(parameters, title) {
+  const { release, growth, spacing } = validExperiment(parameters);
+  const initialTarget = paper.drift[0].slice(1);
+  const stationDistance = distance([0, 0], initialTarget) - 5;
+  const station = mixPoint([0, 0], initialTarget, stationDistance / (stationDistance + 5));
+  const ship = [[0, 0, 0], [stationDistance / simulation.shipSpeed, ...station]];
+  let time = release;
+  let aircraft = sampleWaypoints(ship, time);
+  let residual = 1;
+  const rounds = spacing.map((interval, index) => {
+    const center = sampleWaypoints(paper.drift, time);
+    const start = time + distance(aircraft, center) / simulation.cruiseSpeed;
+    const path = expandingSquare(center, interval, simulation.searchArea / 2);
+    const length = pathLength(path);
+    const end = start + length / simulation.searchSpeed;
+    const containment = searchContainment(path, (start + end) / 2, growth);
+    const conditional = 1 - Math.exp(-simulation.sweep / interval);
+    const detection = containment * conditional;
+    const contribution = residual * detection;
+    residual -= contribution;
+    time = end;
+    aircraft = path.at(-1);
+    return { start, end, spacing: interval, path, length, color: roundColors[index], containment, conditional, detection, contribution, residual };
+  });
+  // Aircraft cruise speed exceeds ship speed, so the earliest rendezvous is
+  // the single root of flight range minus distance to the moving ship.
+  let low = time;
+  let high = time + distance(aircraft, sampleWaypoints(ship, time)) / (simulation.cruiseSpeed - simulation.shipSpeed);
+  for (let i = 0; i < 32; i += 1) {
+    const middle = (low + high) / 2;
+    const withinRange = distance(aircraft, sampleWaypoints(ship, middle)) <= (middle - time) * simulation.cruiseSpeed;
+    if (withinRange) high = middle;
+    else low = middle;
+  }
+  return makeScene({
+    title, kind: 'experiment', release, end: high, growth, rounds, ship, drift: paper.drift,
+    score: 1 - residual, note: '教学模拟 · 搜索与返航时间由当前参数计算。',
+    mapSource: '教学模拟 · 扩展方形',
+  });
+}
+
+
+const ipsoSettings = {
+  population: 56,
+  lastGeneration: 24,
+  epsilon: 1,
+  learningRate: 0.35,
+  probabilityFloor: 0.04,
+  archiveSize: 24,
+  gamma: 1.5,
+  seed: 2026,
+};
+const feasibleTolerance = 1e-7;
+
+function seededRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value + 0x6D2B79F5) >>> 0;
+    let bits = Math.imul(value ^ (value >>> 15), value | 1);
+    bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
+    return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function dominates(a, b) {
+  return a.scene.end <= b.scene.end && a.scene.score >= b.scene.score &&
+    (a.scene.end < b.scene.end || a.scene.score > b.scene.score);
+}
+
+function updateArchive(solutions, capacity, trace) {
+  const sorted = [...new Map(solutions.map(solution => [solution.key, solution])).values()]
+    .sort((a, b) => a.scene.end - b.scene.end || b.scene.score - a.scene.score);
+  let best = null;
+  const front = sorted.filter(solution => {
+    const accepted = !best || solution.scene.score > best.scene.score;
+    if (trace) trace.scan.push({ solution, witness: best, accepted });
+    if (accepted) best = solution;
+    return accepted;
+  });
+  if (front.length <= capacity) return front;
+
+  // The front is already ordered by both improving score and increasing time.
+  const timeSpan = front.at(-1).scene.end - front[0].scene.end || 1;
+  const scoreSpan = front.at(-1).scene.score - front[0].scene.score || 1;
+  const crowding = front.map((solution, index) => {
+    if (index === 0 || index === front.length - 1) return { solution, gap: Infinity };
+    const previous = front[index - 1].scene;
+    const next = front[index + 1].scene;
+    return { solution, gap: (next.end - previous.end) / timeSpan + (next.score - previous.score) / scoreSpan };
+  });
+  if (trace) trace.crowding = crowding.slice();
+  return crowding.sort((a, b) => b.gap - a.gap).slice(0, capacity)
+    .map(item => item.solution).sort((a, b) => a.scene.end - b.scene.end);
+}
+
+function sampleSpacing(probabilities, random) {
+  let sample = random();
+  for (let i = 0; i < probabilities.length; i += 1) {
+    sample -= probabilities[i];
+    if (sample < 0) return simulation.spacings[i];
+  }
+  return simulation.spacings.at(-1);
+}
+
+function reinforceSpacing(probabilities, eliteSpacing) {
+  if (eliteSpacing === undefined) return probabilities.slice();
+  const { learningRate, probabilityFloor } = ipsoSettings;
+  const excess = probabilities.map((probability, index) => Math.max(0,
+    (1 - learningRate) * probability + (simulation.spacings[index] === eliteSpacing ? learningRate : 0) - probabilityFloor));
+  const total = excess.reduce((sum, value) => sum + value, 0);
+  return excess.map(value => probabilityFloor + (1 - probabilityFloor * excess.length) * value / total);
+}
+
+function preferCandidate(candidate, incumbent, epsilon, random) {
+  if (!incumbent) return true;
+  const a = candidate.violation <= epsilon + feasibleTolerance;
+  const b = incumbent.violation <= epsilon + feasibleTolerance;
+  if (a !== b) return a;
+  if (!a) return candidate.violation < incumbent.violation;
+  if (dominates(candidate, incumbent)) return true;
+  if (dominates(incumbent, candidate)) return false;
+  return random() < 0.5;
+}
+
+function repairCandidate(raw, evaluate) {
+  let current = raw;
+  const steps = [];
+  while (current.violation > feasibleTolerance) {
+    const { release, spacing } = current.parameters;
+    const widened = spacing.flatMap((interval, index) => {
+      const larger = simulation.spacings[simulation.spacings.indexOf(interval) + 1];
+      if (larger === undefined) return [];
+      const next = spacing.with(index, larger);
+      return [{ solution: evaluate(release, next), change: '第 ' + (index + 1) + ' 轮间距 ' + interval + ' → ' + larger + ' 海里' }];
+    });
+    const best = widened.sort((a, b) => a.solution.scene.airDuration - b.solution.scene.airDuration)[0];
+    if (best) {
+      current = best.solution;
+      steps.push({ text: best.change, duration: current.scene.airDuration, solution: current });
+    } else if (spacing.length > 1) {
+      current = evaluate(release, spacing.slice(0, -1));
+      steps.push({ text: '取消第 ' + spacing.length + ' 轮搜索', duration: current.scene.airDuration, solution: current });
+    } else {
+      break;
+    }
+  }
+  return { raw, solution: current, steps };
+}
+
+function createIpsoRun(config) {
+  const random = seededRandom(config.seed);
+  const particles = Array.from({ length: ipsoSettings.population }, () => ({
+    position: [random() * simulation.limits.release[1], 1 + random() * (simulation.limits.rounds[1] - 1)],
+    velocity: [(random() - 0.5) * 0.8, (random() - 0.5) * 0.6],
+    best: null,
+  }));
+  const cache = new Map();
+  const history = [];
+  let probabilities = Array.from({ length: simulation.limits.rounds[1] }, () =>
+    simulation.spacings.map(() => 1 / simulation.spacings.length));
+  let feasible = [];
+  let exploration = [];
+
+  function evaluate(release, spacing) {
+    const parameters = validExperiment({ release, growth: config.growth, spacing });
+    const key = [parameters.release, ...parameters.spacing].join('/');
+    if (!cache.has(key)) {
+      const scene = simulateMission(parameters, 'IPSO 候选方案');
+      cache.set(key, { key, parameters, scene, violation: Math.max(0, scene.airDuration - scene.endurance) });
+    }
+    return cache.get(key);
+  }
+
+  function advance() {
+    const generation = history.length;
+    const fraction = generation / ipsoSettings.lastGeneration;
+    const epsilon = ipsoSettings.epsilon * (1 - fraction) ** config.gamma;
+    const feasibleWeight = 0.2 + 0.7 * fraction;
+    const candidates = particles.map(particle => {
+      const [release, rounds] = particle.position;
+      const draws = [];
+      const spacing = probabilities.slice(0, Math.round(rounds)).map(weights => {
+        const draw = random();
+        draws.push(draw);
+        return sampleSpacing(weights, () => draw);
+      });
+      const raw = evaluate(release, spacing);
+      const record = config.repair && raw.violation > feasibleTolerance ? repairCandidate(raw, evaluate) : { raw, solution: raw, steps: [] };
+      return { ...record, draws };
+    });
+    const tested = candidates.map(candidate => candidate.solution);
+    const trace = { prior: feasible, scan: [], motion: [] };
+    feasible = updateArchive([...feasible, ...tested.filter(solution => solution.violation <= feasibleTolerance)], ipsoSettings.archiveSize, trace);
+    // Keep near-feasible raw samples visible even when their repaired copies
+    // become strict-feasible. The two copies serve different teaching roles.
+    const nearSamples = [...exploration, ...candidates.map(candidate => candidate.raw), ...tested]
+      .filter(solution => solution.violation > feasibleTolerance && solution.violation <= epsilon);
+    exploration = updateArchive(nearSamples, ipsoSettings.archiveSize);
+
+    trace.leaderDraw = random();
+    const preferred = trace.leaderDraw < feasibleWeight ? 'feasible' : 'exploration';
+    const archives = { feasible, exploration };
+    let source = preferred;
+    if (!archives[source].length) source = source === 'feasible' ? 'exploration' : 'feasible';
+    const pool = archives[source];
+    const leader = pool.length ? pool[Math.floor(random() * pool.length)] : tested.reduce((best, item) =>
+      item.violation < best.violation ? item : best);
+    if (!pool.length) source = 'candidate';
+
+    const nextProbabilities = probabilities.map((row, index) => reinforceSpacing(row, leader.parameters.spacing[index]));
+    history.push({ generation, epsilon, feasibleWeight, candidates, feasible, exploration, leader, source, probabilities, nextProbabilities, trace });
+    probabilities = nextProbabilities;
+
+    const inertia = 0.85 - 0.5 * fraction;
+    const social = [leader.parameters.release, leader.parameters.spacing.length];
+    particles.forEach((particle, index) => {
+      const candidate = candidates[index].solution;
+      const before = particle.position;
+      const oldBest = particle.best;
+      if (preferCandidate(candidate, particle.best, epsilon, random)) particle.best = candidate;
+      const personal = [particle.best.parameters.release, particle.best.parameters.spacing.length];
+      const terms = before.map((value, axis) => [inertia * particle.velocity[axis],
+        1.6 * random() * (personal[axis] - value), 1.6 * random() * (social[axis] - value)]);
+      particle.velocity = terms.map(([momentum, memory, guide]) => momentum + memory + guide);
+      particle.position = particle.position.map((value, axis) =>
+        clamp(value + particle.velocity[axis], ...(axis === 0 ? simulation.limits.release : simulation.limits.rounds)));
+      trace.motion.push({ before, after: particle.position, oldBest, best: particle.best, terms, velocity: particle.velocity });
+    });
+  }
+
+  return {
+    config,
+    snapshot(generation) {
+      const index = clamp(Math.round(generation), 0, ipsoSettings.lastGeneration);
+      while (history.length <= index) advance();
+      return history[index];
+    },
+  };
+}
+
+function frontRepresentatives(front) {
+  if (!front.length) return {};
+  const fastest = front[0];
+  const highest = front.at(-1);
+  const timeSpan = highest.scene.end - fastest.scene.end || 1;
+  const scoreSpan = highest.scene.score - fastest.scene.score || 1;
+  const distanceFromIdeal = item => Math.hypot((item.scene.end - fastest.scene.end) / timeSpan, (highest.scene.score - item.scene.score) / scoreSpan);
+  const balanced = front.reduce((best, item) => distanceFromIdeal(item) < distanceFromIdeal(best) ? item : best);
+  return { fastest, balanced, highest };
+}
+
+
+const mapSvg = document.getElementById('mission-map');
+const roundSvg = document.getElementById('round-map');
+const mapLabel = (x, y, text, color = '#c8dde1', anchor = 'start', size = 13) =>
+  `<text x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" font-size="${size}" paint-order="stroke" stroke="#102b37" stroke-width="3" stroke-linejoin="round">${text}</text>`;
+const route = (points, project, options) => {
+  const coordinates = points.map(point => project(point).map(value => value.toFixed(2)).join(',')).join(' ');
+  const { color, width, opacity = 1, dash = '' } = options;
+  return `<polyline points="${coordinates}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}" stroke-dasharray="${dash}" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
+
+function cameraAt(scene, time, choice) {
+  const wide = { cx: 20, cy: -105, h: 244 };
+  const close = scene.searchView;
+  if (choice === 'mission') return wide;
+  if (choice === 'search') return close;
+  const fraction = clamp((time - scene.rounds[0].start + 0.6) / 0.6, 0, 1);
+  const eased = fraction * fraction * (3 - 2 * fraction);
+  return { cx: mix(wide.cx, close.cx, eased), cy: mix(wide.cy, close.cy, eased), h: mix(wide.h, close.h, eased) };
+}
+
+function grid(camera, scale, project) {
+  const step = camera.h < 37 ? 2 : camera.h < 125 ? 10 : 25;
+  const left = camera.cx - 440 / scale;
+  const right = camera.cx + 440 / scale;
+  const bottom = camera.cy - 215 / scale;
+  const top = camera.cy + 215 / scale;
+  let markup = '';
+  for (let value = Math.ceil(left / step) * step; value < right; value += step) {
+    const [x] = project([value, 0]);
+    markup += `<path d="M${x} 0V430" stroke="#a5c2c8" stroke-opacity=".13"/>`;
+    if (x > 39 && x < 840) markup += mapLabel(x, 409, value, '#a9c0c7', 'middle', 10);
+  }
+  for (let value = Math.ceil(bottom / step) * step; value < top; value += step) {
+    const [,y] = project([0, value]);
+    markup += `<path d="M0 ${y}H880" stroke="#a5c2c8" stroke-opacity=".13"/>`;
+    if (y > 48 && y < 388) markup += mapLabel(29, y + 3, value, '#a9c0c7', 'end', 10);
+  }
+  return markup;
+}
+
+function location([x,y], color, title, symbol, offsetX = 12, offsetY = 0) {
+  if (x < 0 || x > 880 || y < 0 || y > 430) return '';
+  const markers = {
+    ship: '<path d="M0-9 6-1 5 6 -5 6 -6-1Z" fill="currentColor" stroke="#10303c" stroke-width="1.5"/>',
+    aircraft: '<path d="M-5-5 5 5M-5 5 5-5" stroke="currentColor" stroke-width="2.4"/><circle r="2.9" fill="currentColor"/>',
+    target: '<circle r="5" fill="#1c3540" stroke="currentColor" stroke-width="2"/><circle r="1.4" fill="currentColor"/>',
+    base: '<rect x="-4" y="-4" width="8" height="8" fill="#1d3843" stroke="currentColor" stroke-width="1.5"/>',
+  };
+  return `<g transform="translate(${x} ${y})" color="${color}">${markers[symbol]}</g>` +
+    (title ? mapLabel(x + offsetX, y + offsetY + 4, title, color, offsetX < 0 ? 'end' : 'start') : '');
+}
+
+function drawMission(svg, scene, time, frame, view, layers, sharedCamera) {
+  const { rounds, flights, release, end, launchPoint } = scene;
+  const camera = sharedCamera ?? cameraAt(scene, time, view);
+  const scale = 430 / camera.h;
+  const project = ([x,y]) => [440 + (x - camera.cx) * scale, 215 - (y - camera.cy) * scale];
+  const local = camera.h < 60;
+  const target = project(frame.target);
+  const radius = Math.max(7, frame.sigma * scale * 2);
+  const gradient = 'field-gradient-' + svg.id;
+  const peak = scene.kind === 'paper' ? 0.53 : 0.49 / (1 + 0.18 * (frame.sigma - 1));
+  let markup = `<defs><radialGradient id="${gradient}"><stop stop-color="#ffb270" stop-opacity="${peak}"/><stop offset=".5" stop-color="#fdb77b" stop-opacity="${peak * 0.42}"/><stop offset="1" stop-color="#fdb77b" stop-opacity="0"/></radialGradient></defs>`;
+  markup += grid(camera, scale, project);
+  if (layers.field) {
+    markup += `<circle cx="${target[0]}" cy="${target[1]}" r="${radius}" fill="url(#${gradient})"/><circle cx="${target[0]}" cy="${target[1]}" r="${radius / 2}" fill="none" stroke="#ffd1a4" stroke-opacity=".34" stroke-dasharray="3 4"/>`;
+    const driftPath = scene.drift.filter(point => point[0] < time).map(point => point.slice(1));
+    markup += route([...driftPath, frame.target], project, { color: '#ffd0a4', width: 2, dash: '2 4' });
+    markup += location(project(scene.drift[0].slice(1)), '#ea9c88', local && time > 1 ? '最初报告点' : '', 'base', -11, 13);
+  }
+  if (layers.ship) {
+    const shipPath = scene.ship.map(point => point.slice(1));
+    const traveled = scene.ship.filter(point => point[0] < time).map(point => point.slice(1));
+    markup += route(shipPath, project, { color: '#e9c780', width: 1.5, dash: '5 6', opacity: .45 });
+    markup += route([...traveled, frame.ship], project, { color: '#e9c780', width: 2, dash: '5 6', opacity: .8 });
+  }
+  if (layers.aircraft) {
+    for (const flight of flights.filter(item => item.type !== 'search')) {
+      const color = flight.type === 'recovery' ? '#d3e7ec' : '#87c9db';
+      markup += route(flight.path, project, { color, width: 1.5, dash: '4 5', opacity: local && flight.type === 'transit' && flight.start === release ? .36 : .52 });
+      if (time > flight.start) markup += route(partialPath(flight.path, flight.end === flight.start ? 1 : (time - flight.start) / (flight.end - flight.start)), project, { color, width: 2.4, dash: '5 4' });
+    }
+  }
+  if (layers.sweep) {
+    for (const round of rounds) {
+      if (time <= round.start) continue;
+      const swept = partialPath(round.path, (time - round.start) / (round.end - round.start));
+      markup += route(swept, project, { color: round.color, width: scale * scene.sweep, opacity: .19 });
+    }
+  }
+  if (layers.tracks) {
+    for (const [index, round] of rounds.entries()) {
+      const active = frame.phase.round === index;
+      markup += route(round.path, project, { color: round.color, width: local ? 1.9 : 1, opacity: active ? .69 : .46, dash: '4 4' });
+      if (time > round.start) {
+        markup += route(partialPath(round.path, (time - round.start) / (round.end - round.start)), project, {
+          color: round.color, width: local ? (active ? 3.5 : 2.7) : 1.7, opacity: active ? 1 : .88,
+        });
+      }
+      if (local) {
+        const [x,y] = project(round.path.at(-1));
+        const labelOffsets = [[-11,18],[11,18],[-8,19],[13,-8]];
+        const [dx,dy] = labelOffsets[index];
+        markup += mapLabel(x + dx, y + dy, 'M' + (index + 1), round.color, dx < 0 ? 'end' : 'start', 12);
+      }
+    }
+  }
+  if (!local) {
+    markup += location(project([0,0]), '#d2e1e4', '救援基地', 'base', -12, 2);
+    if (layers.aircraft) markup += location(project(launchPoint), '#a0deed', '放飞点', 'base', -12);
+  }
+  if (layers.field) markup += location(target, '#ffd6af', local ? '预测中心' : '遇险海域', 'target', -12, -12);
+  if (layers.ship) markup += location(project(frame.ship), '#ffe097', '母船', 'ship', 12, -12);
+  if (layers.aircraft && time >= release) {
+    markup += location(project(frame.aircraft), '#b8f5ff', '无人机', 'aircraft', 12, time >= end ? 10 : 3);
+  }
+  if (local) {
+    const unit = 5 * scale;
+    markup += `<path d="M175 379v-5h${unit}v5" stroke="#d4e5ea" fill="none"/>`;
+    markup += mapLabel(175 + unit / 2, 367, '5 海里', '#d4e5ea', 'middle', 11);
+  }
+  const compassX = sharedCamera || svg.clientWidth < 540 ? 685 : 825;
+  markup += `<path d="M${compassX} 39l-5 13 5-3 5 3Z" fill="#d7e9ec"/>`;
+  markup += mapLabel(compassX, 32, '北', '#d7e9ec', 'middle', 12);
+  svg.innerHTML = markup;
+  return local ? '搜索海域' : camera.h === 244 ? '任务全程' : '接近搜索海域';
+}
+
+function drawRound(round, sweep) {
+  const xs = round.path.map(point => point[0]);
+  const ys = round.path.map(point => point[1]);
+  const scale = Math.min(12.3, 136 / Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)));
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
+  const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  const project = ([x,y]) => [170 + (x - cx) * scale, 90 - (y - cy) * scale];
+  let markup = '<defs><pattern id="detail-grid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" fill="none" stroke="#72939e" stroke-opacity=".20"/></pattern></defs><rect width="340" height="180" fill="url(#detail-grid)"/>';
+  if (sweep) markup += route(round.path, project, { color: round.color, width: scale, opacity: .24 });
+  markup += route(round.path, project, { color: round.color, width: 2.5 });
+  const start = project(round.path[0]);
+  const end = project(round.path.at(-1));
+  markup += location(start, '#f5fafb', '', 'base');
+  markup += location(end, round.color, '', 'target');
+  markup += '<rect x="10" y="136" width="59" height="34" rx="4" fill="#102e3a"/>';
+  markup += '<rect x="16" y="144" width="6" height="6" fill="none" stroke="#f5fafb"/><circle cx="19" cy="160" r="3" fill="none" stroke="#f5fafb"/>';
+  markup += mapLabel(29, 151, '起点', '#f5fafb', 'start', 11);
+  markup += mapLabel(29, 164, '终点', '#f5fafb', 'start', 11);
+  roundSvg.innerHTML = markup;
+}
+
+
+const element = id => document.getElementById(id);
+const storageKey = 'maritime-sar-lesson-v1';
+const teachingPhases = paperScenes.at(-1).phases;
+const phaseById = new Map(teachingPhases.map(phase => [phase.id, phase]));
+const state = {
+  lesson: loadLesson(),
+  time: 0,
+  playing: false,
+  priorStamp: null,
+  view: 'auto',
+  layers: { ship: true, aircraft: true, field: true, tracks: true, sweep: false },
+  scene: paperScenes.at(-1),
+};
+
+function validLesson(candidate) {
+  const fields = { title: 70, subtitle: 220 };
+  const validText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+  if (!candidate || ![1, 2].includes(candidate.version) || !phaseById.has(candidate.start)) {
+    throw new Error('配置版本或打开阶段无法识别。');
+  }
+  if (!Object.entries(fields).every(([key, max]) => validText(candidate[key], max))) {
+    throw new Error('标题和简介须填写，并符合各自的字数限制。');
+  }
+  if (!Array.isArray(candidate.pauses) || !candidate.pauses.every(id => phaseById.has(id) && id !== 'alert')) {
+    throw new Error('配置含有无法识别的暂停点。');
+  }
+  if (!teachingPhases.every(phase => validText(candidate.captions?.[phase.id], 400))) {
+    throw new Error('每个阶段需要一条 400 字以内的讲解。');
+  }
+  const migrate = (key, value, replacement) => candidate.version === 1 && value === priorDefaultText[key] ? replacement : value.trim();
+  return {
+    version: 2,
+    title: candidate.title.trim(),
+    subtitle: migrate('subtitle', candidate.subtitle, defaultLesson.subtitle),
+    start: candidate.start,
+    pauses: [...new Set(candidate.pauses)],
+    captions: Object.fromEntries(teachingPhases.map(({ id }) => [id, migrate(id, candidate.captions[id], defaultLesson.captions[id])])),
+  };
+}
+
+function loadLesson() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    return saved ? validLesson(JSON.parse(saved)) : defaultLesson;
+  } catch {
+    return defaultLesson;
+  }
+}
+
+function applyLessonText() {
+  document.title = state.lesson.title;
+  element('lesson-title').textContent = state.lesson.title;
+  element('lesson-subtitle').textContent = state.lesson.subtitle;
+}
+
+function timelineSegments(scene) {
+  return [
+    { start: 0, end: scene.release, color: '#b08b46' },
+    ...scene.flights.map(flight => ({ ...flight, color: flight.color ?? (flight.type === 'recovery' ? '#8698a6' : '#7a99a4') })),
+  ].filter(segment => segment.end > segment.start)
+    .map(segment => `<i style="flex: ${segment.end - segment.start}; background: ${segment.color}"></i>`).join('');
+}
+
+function makeSeekButton(title, time) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = title;
+  button.title = clock(time) + ' · 接警后 ' + decimal(time) + ' 小时';
+  button.addEventListener('click', () => seek(time));
+  return button;
+}
+
+let eventButtons;
+let roundButtons;
+
+const planButtons = paper.plans.map((plan, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'plan-card';
+  button.innerHTML = `<strong>${plan.title}${plan.playbackEnd ? ' *' : ''}</strong><span class="metrics"><b>${decimal(plan.time)} h</b><small>论文总时间</small><b>${plan.score.toFixed(2)}%</b><small>累计探测指标</small></span><small>接警后 ${decimal(plan.release)} h 放飞 · ${plan.spacing.length} 轮 · 间距 ${plan.spacing.join('、')} 海里</small><span class="plan-cta">观看演示 <span aria-hidden="true">↑</span></span>`;
+  button.addEventListener('click', () => {
+    selectScene(paperScenes[index], 0, true);
+    startPlayback();
+  });
+  element('plan-cards').append(button);
+  return button;
+});
+
+function drawPlanInfo() {
+  planButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(paperScenes[index] === state.scene)));
+  element('plan-note').textContent = '当前海图：' + state.scene.title;
+}
+
+let displayedRound;
+let displayedPhase;
+function selectScene(scene, time, bringIntoView = false) {
+  pause();
+  state.scene = scene;
+  displayedPhase = undefined;
+  displayedRound = undefined;
+  eventButtons = scene.phases.filter(phase => !phase.id.startsWith('transfer')).map(phase => ({
+    phase, button: makeSeekButton(phase.title, phase.at),
+  }));
+  roundButtons = scene.rounds.map((round, index) => makeSeekButton('第 ' + (index + 1) + ' 轮', round.start));
+  element('event-buttons').replaceChildren(...eventButtons.map(item => item.button));
+  element('round-controls').replaceChildren(...roundButtons);
+  element('segments').innerHTML = timelineSegments(scene);
+  element('scrubber').max = scene.end;
+  element('total-time').textContent = ' / ' + decimal(scene.end) + ' h';
+  element('recovery-clock').textContent = '回收 ' + clock(scene.end);
+  element('active-scene').textContent = scene.title;
+  element('scene-note').textContent = scene.note;
+  element('map-source').textContent = scene.mapSource;
+  drawPlanInfo();
+  seek(time);
+  if (bringIntoView) {
+    element('player-panel').scrollIntoView({ block: 'start' });
+    element('play').focus({ preventScroll: true });
+  }
+}
+
+function render() {
+  const { scene, time, playing, view, layers, lesson } = state;
+  const frame = frameAt(scene, time);
+  const phase = frame.phase;
+  const roundIndex = phase.round ?? clamp(frame.completed - 1, 0, scene.rounds.length - 1);
+  const round = scene.rounds[roundIndex];
+  const narrow = mapSvg.clientWidth < 540;
+  mapSvg.setAttribute('viewBox', narrow ? '150 0 580 430' : '0 0 880 430');
+  element('map-region').textContent = drawMission(mapSvg, scene, time, frame, view, layers);
+  if (displayedPhase !== phase.id) {
+    element('map-phase').textContent = phase.title;
+    element('phase-heading').textContent = phase.type === 'search' ? phase.title + ' · 扩展方形' : phase.title;
+    element('phase-caption').textContent = lesson.captions[phase.id];
+    for (const { phase: item, button } of eventButtons) {
+      if (item.id === phase.id) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    }
+    displayedPhase = phase.id;
+  }
+  const roundKey = String(roundIndex) + String(layers.sweep);
+  if (displayedRound !== roundKey) {
+    drawRound(round, layers.sweep);
+    roundButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === roundIndex)));
+    const source = scene === paperScenes.at(-1) ? '图 8' : '教学估算';
+    element('round-summary').textContent = '第 ' + (roundIndex + 1) + ' 轮 · 间距 ' + decimal(round.spacing) + ' 海里 · 航迹 ' + decimal(round.length) + ' 海里（' + source + '）';
+    displayedRound = roundKey;
+  }
+  element('phase-time').textContent = clock(time) + ' · ' + frame.completed + '/' + scene.rounds.length + ' 轮完成';
+  element('play').textContent = playing ? 'Ⅱ 暂停' : time >= scene.end ? '↻ 重播' : '▶ 播放';
+  element('mission-time').textContent = decimal(time);
+  element('scrubber').value = time;
+  element('scrubber').setAttribute('aria-valuetext', clock(time) + '，接警后 ' + decimal(time) + ' 小时');
+  element('current-clock').textContent = clock(time);
+  const remaining = scene.endurance - frame.airTime;
+  element('air-time').textContent = decimal(frame.airTime) + ' / ' + decimal(scene.endurance) + ' h';
+  element('endurance').value = Math.min(frame.airTime, scene.endurance);
+  element('remaining').textContent = remaining < -1e-7 ? '已超出 ' + Math.max(.01, -remaining).toFixed(2) + ' h' : '剩余 ' + decimal(Math.max(0, remaining)) + ' h';
+  element('remaining').classList.toggle('over-limit', remaining < -1e-7);
+}
+
+let animationId;
+function pause() {
+  state.playing = false;
+  state.priorStamp = null;
+  cancelAnimationFrame(animationId);
+}
+
+function tick(stamp) {
+  if (!state.playing) return;
+  const delta = state.priorStamp === null ? 0 : Math.min(stamp - state.priorStamp, 100);
+  state.priorStamp = stamp;
+  const next = Math.min(state.scene.end, state.time + delta * 0.00035 * Number(element('speed').value));
+  const breakpoint = state.scene.phases.find(phase => phase.at > state.time && phase.at <= next && state.lesson.pauses.includes(phase.id));
+  state.time = breakpoint?.at ?? next;
+  if (breakpoint || state.time >= state.scene.end) pause();
+  render();
+  if (state.playing) animationId = requestAnimationFrame(tick);
+}
+
+function seek(time) {
+  pause();
+  state.time = timelineTime(time, state.scene.end);
+  render();
+}
+
+function startPlayback() {
+  if (state.playing) return;
+  if (state.time >= state.scene.end) state.time = 0;
+  state.playing = true;
+  animationId = requestAnimationFrame(tick);
+  render();
+}
+
+element('play').addEventListener('click', () => {
+  if (state.playing) {
+    pause();
+    render();
+  } else {
+    startPlayback();
+  }
+});
+element('restart').addEventListener('click', () => seek(0));
+element('scrubber').addEventListener('input', event => seek(Number(event.target.value)));
+for (const control of document.querySelectorAll('[data-view]')) {
+  control.addEventListener('click', () => {
+    state.view = control.dataset.view;
+    for (const button of document.querySelectorAll('[data-view]')) {
+      button.setAttribute('aria-pressed', String(button === control));
+    }
+    render();
+  });
+}
+for (const input of document.querySelectorAll('[data-layer]')) {
+  input.addEventListener('change', () => {
+    state.layers[input.dataset.layer] = input.checked;
+    render();
+  });
+}
+new ResizeObserver(() => render()).observe(mapSvg.parentElement, { box: 'border-box' });
+
+const form = element('editor-form');
+const editor = element('editor');
+for (const phase of teachingPhases) {
+  const option = new Option(phase.title, phase.id);
+  element('editor-start').append(option);
+  if (phase.id !== 'alert') {
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.name = 'pause';
+    checkbox.value = phase.id;
+    const label = document.createElement('label');
+    label.append(checkbox, phase.title);
+    element('editor-pauses').append(label);
+  }
+  const textarea = document.createElement('textarea');
+  textarea.name = 'caption-' + phase.id;
+  textarea.rows = 2;
+  textarea.maxLength = 400;
+  textarea.required = true;
+  const label = document.createElement('label');
+  label.append(phase.title, textarea);
+  element('editor-captions').append(label);
+}
+
+function fillEditor(lesson) {
+  for (const name of ['title', 'subtitle', 'start']) form.elements.namedItem(name).value = lesson[name];
+  for (const checkbox of form.querySelectorAll('[name="pause"]')) checkbox.checked = lesson.pauses.includes(checkbox.value);
+  for (const { id } of teachingPhases) form.elements.namedItem('caption-' + id).value = lesson.captions[id];
+}
+
+function readEditor() {
+  const values = new FormData(form);
+  return validLesson({
+    version: 2,
+    title: values.get('title'),
+    subtitle: values.get('subtitle'),
+    start: values.get('start'),
+    pauses: values.getAll('pause'),
+    captions: Object.fromEntries(teachingPhases.map(({ id }) => [id, values.get('caption-' + id)])),
+  });
+}
+
+element('open-editor').addEventListener('click', () => {
+  pause();
+  render();
+  fillEditor(state.lesson);
+  element('editor-status').textContent = '';
+  editor.showModal();
+});
+element('close-editor').addEventListener('click', () => editor.close());
+element('restore-lesson').addEventListener('click', () => {
+  fillEditor(defaultLesson);
+  element('editor-status').textContent = '已将原始配置载入表单。保存后生效。';
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    state.lesson = readEditor();
+    applyLessonText();
+    displayedPhase = undefined;
+    const openingPhase = state.scene.phases.find(phase => phase.id === state.lesson.start);
+    seek(openingPhase?.at ?? 0);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state.lesson));
+    } catch {
+      element('editor-status').textContent = '配置已应用到当前课件。浏览器无法保存本地记录，可导出配置文件供下次使用。';
+      return;
+    }
+    editor.close();
+  } catch (error) {
+    element('editor-status').textContent = error.message;
+  }
+});
+
+element('import-lesson').addEventListener('click', () => element('lesson-file').click());
+element('lesson-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 100000) throw new Error('配置文件须小于 100 KB。');
+    fillEditor(validLesson(JSON.parse(await file.text())));
+    element('editor-status').textContent = '已导入配置。保存后生效。';
+  } catch (error) {
+    element('editor-status').textContent = error instanceof SyntaxError ? '文件不是有效的 JSON 配置。' : error.message;
+  } finally {
+    event.target.value = '';
+  }
+});
+element('export-lesson').addEventListener('click', () => {
+  try {
+    downloadJson(readEditor(), 'sar-lesson.json');
+    element('editor-status').textContent = '已导出表单内的配置。';
+  } catch (error) {
+    element('editor-status').textContent = error.message;
+  }
+});
+
+function downloadJson(data, fileName) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+element('paper-link').href = paper.article;
+applyLessonText();
+selectScene(state.scene, phaseById.get(state.lesson.start).at);
+
+
+const experimentKey = 'maritime-sar-experiment-v1';
+const percent = number => (number * 100).toFixed(1) + '%';
+const preciseHours = number => number.toFixed(2) + ' h';
+const signed = (number, precision) => {
+  const rounded = Number(number.toFixed(precision));
+  return (rounded > 0 ? '+' : rounded < 0 ? '−' : '') + Math.abs(rounded).toFixed(precision);
+};
+
+function readExperiment(candidate) {
+  if (candidate?.version !== 1 || candidate.type !== 'sar-comparison') throw new Error('请选择由参数实验导出的 A/B 配置。');
+  return { baseline: validExperiment(candidate.baseline), draft: validExperiment(candidate.draft) };
+}
+
+function loadExperiment() {
+  try {
+    const saved = localStorage.getItem(experimentKey);
+    if (saved) return readExperiment(JSON.parse(saved));
+  } catch {
+    // Invalid or unavailable local storage falls back to the teaching defaults.
+  }
+  return { baseline: validExperiment(simulation.defaults), draft: validExperiment(simulation.defaults) };
+}
+
+const experiment = {
+  ...loadExperiment(),
+  a: null,
+  b: null,
+  time: null,
+  playing: false,
+  animationId: null,
+  lastStamp: null,
+};
+
+function comparisonConfig() {
+  return { version: 1, type: 'sar-comparison', baseline: experiment.baseline, draft: experiment.draft };
+}
+
+function saveExperiment(message = '') {
+  try {
+    localStorage.setItem(experimentKey, JSON.stringify(comparisonConfig()));
+    element('experiment-status').textContent = message;
+  } catch {
+    element('experiment-status').textContent = '参数已应用。可导出配置，在下次打开时重新载入。';
+  }
+}
+
+function showExperimentInputs() {
+  const { release, growth, spacing } = experiment.draft;
+  element('release-input').value = release;
+  element('growth-input').value = growth;
+  element('round-count').value = spacing.length;
+  const spacingInputs = spacing.map((interval, index) => {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    for (const option of simulation.spacings) select.add(new Option(option + ' 海里', option));
+    select.value = interval;
+    select.addEventListener('change', () => {
+      experiment.draft.spacing[index] = Number(select.value);
+      updateExperiment();
+    });
+    label.append('第 ' + (index + 1) + ' 轮', select);
+    return label;
+  });
+  element('spacing-inputs').replaceChildren(...spacingInputs);
+}
+
+function updateExperiment() {
+  const { baseline, draft } = experiment;
+  stopComparison();
+  experiment.a = simulateMission(baseline, '对照方案 A');
+  experiment.b = simulateMission(draft, '教学实验方案 B');
+  element('release-value').textContent = decimal(draft.release) + ' h';
+  element('growth-value').textContent = draft.growth.toFixed(2) + ' 海里/h';
+  const latestStart = Math.max(experiment.a.rounds[0].start, experiment.b.rounds[0].start);
+  const end = Math.max(experiment.a.end, experiment.b.end);
+  element('compare-scrubber').max = end;
+  experiment.time = clamp(experiment.time ?? latestStart + 0.45, 0, end);
+  drawExperimentStats();
+  drawComparison();
+  if (state.scene.kind === 'experiment') selectScene(experiment.b, state.time);
+  saveExperiment();
+}
+
+function drawExperimentStats() {
+  const { a, b } = experiment;
+  for (const [id, scene] of [['a', a], ['b', b]]) {
+    const remaining = scene.endurance - scene.airDuration;
+    const feasible = remaining >= -1e-7;
+    const difference = Math.abs(remaining);
+    element('compare-stats-' + id).innerHTML = `
+      <p class="paired-stage" id="compare-stage-${id}"></p>
+      <dl class="experiment-metrics">
+        <div><dt>总时间</dt><dd>${preciseHours(scene.end)}</dd></div>
+        <div><dt>首次开搜</dt><dd>${preciseHours(scene.rounds[0].start)}</dd></div>
+        <div><dt>飞行时间</dt><dd>${preciseHours(scene.airDuration)}</dd></div>
+        <div><dt>累计探测指标</dt><dd>${percent(scene.score)}</dd></div>
+      </dl>
+      <p class="limit-status ${feasible ? '' : 'over-limit'}">${feasible ? '续航剩余 ' : '续航超限 '}${difference < 0.005 && difference > 1e-7 ? '&lt;0.01 h' : preciseHours(difference)}</p>`;
+  }
+  element('compare-delta').textContent = 'B 相对 A · 首次开搜 ' + signed(b.rounds[0].start - a.rounds[0].start, 2) +
+    ' h · 总时间 ' + signed(b.end - a.end, 2) + ' h · 累计探测 ' + signed((b.score - a.score) * 100, 1) + ' 个百分点';
+  element('round-table').innerHTML = b.rounds.map((round, i) => `
+    <tr><th scope="row">第 ${i + 1} 轮</th><td>${clock(round.start)}</td><td>${preciseHours(round.end - round.start)}</td><td>${percent(round.containment)}</td><td>${percent(round.conditional)}</td><td>${percent(round.detection)}</td><td>${(round.contribution * 100).toFixed(1)} 个百分点</td></tr>`).join('');
+}
+
+function drawComparison() {
+  const { a, b, time, playing } = experiment;
+  const zoomAt = Math.max(a.rounds[0].start, b.rounds[0].start);
+  const x = (a.searchView.cx + b.searchView.cx) / 2;
+  const y = (a.searchView.cy + b.searchView.cy) / 2;
+  const height = Math.max(a.searchView.h, b.searchView.h) + Math.max(Math.abs(a.searchView.cx - b.searchView.cx), Math.abs(a.searchView.cy - b.searchView.cy));
+  const view = time < zoomAt ? cameraAt(a, time, 'mission') : { cx: x, cy: y, h: height };
+  for (const [id, scene] of [['a', a], ['b', b]]) {
+    const frame = frameAt(scene, time);
+    drawMission(element('compare-map-' + id), scene, time, frame, 'auto', state.layers, view);
+    const side = element('compare-stage-' + id);
+    const label = frame.phase.title + ' · 热区尺度 ' + frame.sigma.toFixed(1) + ' 海里';
+    if (side.textContent !== label) side.textContent = label;
+  }
+  element('compare-time').textContent = preciseHours(time) + ' · ' + clock(time);
+  element('compare-scrubber').value = time;
+  element('play-comparison').textContent = playing ? 'Ⅱ 暂停同步' : '▶ 同步播放';
+}
+
+function stopComparison() {
+  experiment.playing = false;
+  experiment.lastStamp = null;
+  cancelAnimationFrame(experiment.animationId);
+}
+
+function tickComparison(stamp) {
+  if (!experiment.playing) return;
+  const delta = experiment.lastStamp === null ? 0 : Math.min(stamp - experiment.lastStamp, 100);
+  experiment.lastStamp = stamp;
+  const end = Math.max(experiment.a.end, experiment.b.end);
+  experiment.time = Math.min(end, experiment.time + delta * 0.0006);
+  if (experiment.time >= end) stopComparison();
+  drawComparison();
+  if (experiment.playing) experiment.animationId = requestAnimationFrame(tickComparison);
+}
+
+element('release-input').addEventListener('input', event => {
+  experiment.draft.release = Number(event.target.value);
+  updateExperiment();
+});
+element('growth-input').addEventListener('input', event => {
+  experiment.draft.growth = Number(event.target.value);
+  updateExperiment();
+});
+element('round-count').addEventListener('change', event => {
+  const count = Number(event.target.value);
+  const spacing = experiment.draft.spacing;
+  const last = spacing.at(-1);
+  experiment.draft.spacing = Array.from({ length: count }, (_, index) => spacing[index] ?? last);
+  showExperimentInputs();
+  updateExperiment();
+});
+element('pin-baseline').addEventListener('click', () => {
+  experiment.baseline = validExperiment(experiment.draft);
+  updateExperiment();
+  saveExperiment('已将当前 B 存为对照 A。');
+});
+element('reset-experiment').addEventListener('click', () => {
+  experiment.draft = validExperiment(simulation.defaults);
+  showExperimentInputs();
+  updateExperiment();
+  saveExperiment('方案 B 已恢复为默认参数。');
+});
+element('play-experiment').addEventListener('click', () => {
+  stopComparison();
+  drawComparison();
+  selectScene(experiment.b, 0, true);
+  startPlayback();
+});
+element('play-comparison').addEventListener('click', () => {
+  if (experiment.playing) {
+    stopComparison();
+  } else {
+    if (state.playing) {
+      pause();
+      render();
+    }
+    if (experiment.time >= Math.max(experiment.a.end, experiment.b.end)) experiment.time = 0;
+    experiment.playing = true;
+    experiment.animationId = requestAnimationFrame(tickComparison);
+  }
+  drawComparison();
+});
+element('compare-scrubber').addEventListener('input', event => {
+  stopComparison();
+  experiment.time = timelineTime(Number(event.target.value), Math.max(experiment.a.end, experiment.b.end));
+  drawComparison();
+});
+for (const control of document.querySelectorAll('[data-layer]')) control.addEventListener('change', drawComparison);
+
+element('export-experiment').addEventListener('click', () => {
+  downloadJson(comparisonConfig(), 'sar-experiment-ab.json');
+  element('experiment-status').textContent = '已导出 A/B 参数。';
+});
+element('import-experiment').addEventListener('click', () => element('experiment-file').click());
+element('experiment-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 100000) throw new Error('配置文件须小于 100 KB。');
+    Object.assign(experiment, readExperiment(JSON.parse(await file.text())));
+    showExperimentInputs();
+    updateExperiment();
+    saveExperiment('已载入 A/B 参数。');
+  } catch (error) {
+    element('experiment-status').textContent = error instanceof SyntaxError ? '文件不是有效的 JSON 配置。' : error.message;
+  } finally {
+    event.target.value = '';
+  }
+});
+
+showExperimentInputs();
+updateExperiment();
+
+
+const optimizer = {
+  run: null,
+  snapshot: null,
+  items: [],
+  selected: null,
+  timer: null,
+  chartWidth: 0,
+};
+const optimizerPlot = element('ipso-plot');
+const optimizerMap = element('ipso-map');
+const picker = element('ipso-candidate');
+const optimizerViews = element('ipso-view');
+const representativeButtons = [...document.querySelectorAll('[data-representative]')];
+const sourceLabels = { feasible: '严格可行档案', exploration: '探索档案', candidate: '本代超限最少的候选' };
+
+function formatSpacing(parameters) {
+  return parameters.spacing.join('、') + ' 海里';
+}
+
+function generationItems(snapshot) {
+  return [
+    ...snapshot.candidates.map((record, index) => ({
+      id: 'p' + (index + 1), label: '粒子 ' + (index + 1), type: 'particle',
+      solution: record.solution, repair: record.steps.length ? record : null,
+    })),
+    ...snapshot.feasible.map((solution, index) => ({ id: 'f' + index, label: '可行前沿 ' + (index + 1), type: 'feasible', solution })),
+    ...snapshot.exploration.map((solution, index) => ({ id: 'e' + index, label: '探索档案 ' + (index + 1), type: 'exploration', solution })),
+  ];
+}
+
+function updateCandidateOptions() {
+  const groups = [['particle', '本代粒子'], ['feasible', '严格可行前沿'], ['exploration', '探索档案']];
+  picker.replaceChildren(...groups.map(([type, title]) => {
+    const group = document.createElement('optgroup');
+    group.label = title;
+    for (const item of optimizer.items.filter(item => item.type === type)) {
+      const { end, score } = item.solution.scene;
+      group.append(new Option(item.label + ' · ' + preciseHours(end) + ' · ' + percent(score), item.id));
+    }
+    return group;
+  }));
+}
+
+function drawOptimizerPlot() {
+  const { snapshot, items, selected } = optimizer;
+  const width = Math.max(290, Math.round(optimizerPlot.clientWidth) || 740);
+  optimizer.chartWidth = width;
+  const height = width < 460 ? 302 : 375;
+  optimizerPlot.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const pad = { left: 57, top: 22, right: 22, bottom: 43 };
+  const focus = optimizerViews.value === 'front' && snapshot.feasible.length > 0;
+  const limits = focus
+    ? [Math.max(0, snapshot.feasible[0].scene.end - 0.4), snapshot.feasible.at(-1).scene.end + 0.4]
+    : [0, 28];
+  const [left, right] = limits;
+  const x = time => pad.left + (time - left) / (right - left) * (width - pad.left - pad.right);
+  const y = score => height - pad.bottom - score * (height - pad.bottom - pad.top);
+  const ticks = width < 460 ? 5 : 7;
+  const xTicks = Array.from({ length: ticks + 1 }, (_, i) => left + (right - left) * i / ticks);
+  let markup = `<path d="M${x(left)} ${y(1)}V${y(0)}H${x(right)}" class="plot-axis"/>`;
+  for (const score of [0, 0.25, 0.5, 0.75, 1]) {
+    markup += `<path d="M${x(left)} ${y(score)}H${x(right)}" class="plot-line"/><text x="${pad.left - 7}" y="${y(score) + 4}" text-anchor="end">${Math.round(score * 100)}%</text>`;
+  }
+  for (const time of xTicks) {
+    markup += `<path d="M${x(time)} ${y(1)}V${y(0)}" class="plot-line"/><text x="${x(time)}" y="${height - 24}" text-anchor="middle">${Number(time.toFixed(focus ? 1 : 0))}</text>`;
+  }
+  markup += `<text x="${(x(left) + x(right)) / 2}" y="${height - 5}" text-anchor="middle">总任务时间（小时）</text><text transform="translate(13 ${height / 2}) rotate(-90)" text-anchor="middle">累计探测指标</text>`;
+  if (snapshot.feasible.length) {
+    const path = snapshot.feasible.map(({ scene }) => `${x(scene.end)},${y(scene.score)}`).join(' ');
+    markup += `<polyline class="front-line" points="${path}"/>`;
+  }
+  const visible = focus ? items.filter(item => item.type === 'feasible') : items;
+  for (const item of visible) {
+    const { end, score } = item.solution.scene;
+    const chosen = selected?.id === item.id;
+    const mark = item.type === 'particle' ? '<circle r="4.1"/>' :
+      item.type === 'feasible' ? '<path d="M0-5.8 5.8 0 0 5.8 -5.8 0Z"/>' : '<rect x="-4.4" y="-4.4" width="8.8" height="8.8" rx="1"/>';
+    markup += `<g class="plot-point ${item.type}" data-point="${item.id}" transform="translate(${x(end)} ${y(score)})">
+      <circle r="9" class="plot-hit"/>${mark}<title>${item.label}：${preciseHours(end)}，${percent(score)}</title>${chosen ? '<circle r="9.5" class="plot-selected"/>' : ''}
+    </g>`;
+  }
+  const leader = snapshot.leader.scene;
+  if (!focus || snapshot.source === 'feasible') {
+    markup += `<circle class="plot-leader" cx="${x(leader.end)}" cy="${y(leader.score)}" r="10.5"/>`;
+  }
+  if (!focus && selected?.repair) {
+    const before = selected.repair.raw.scene;
+    const after = selected.solution.scene;
+    markup += `<path class="plot-repair" d="M${x(before.end)} ${y(before.score)}L${x(after.end)} ${y(after.score)}"/><circle class="plot-raw" cx="${x(before.end)}" cy="${y(before.score)}" r="5.5"/>`;
+  }
+  optimizerPlot.innerHTML = markup;
+}
+
+function drawInspection() {
+  const { selected, snapshot } = optimizer;
+  const { scene, parameters, violation } = selected.solution;
+  const round = scene.rounds[0];
+  const previewAt = round.start + (round.end - round.start) * 0.36;
+  drawMission(optimizerMap, scene, previewAt, frameAt(scene, previewAt), 'search', state.layers);
+  const stats = [['总任务时间', preciseHours(scene.end)], ['累计探测指标', percent(scene.score)],
+    ['放飞时间', decimal(parameters.release) + ' h'], ['飞行时间', preciseHours(scene.airDuration)]];
+  element('ipso-metrics').innerHTML = stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+  element('ipso-decision').textContent = parameters.spacing.length + ' 轮 · 各轮间距 ' + formatSpacing(parameters);
+  const status = element('ipso-feasibility');
+  if (violation <= feasibleTolerance) {
+    status.textContent = '符合 9 小时续航 · 余量 ' + preciseHours(Math.max(0, scene.endurance - scene.airDuration));
+  } else {
+    status.textContent = '超限 ' + preciseHours(violation) + (violation <= snapshot.epsilon ? ' · 本代可探索' : ' · 超过本代探索阈值');
+  }
+  status.classList.toggle('over-limit', violation > feasibleTolerance);
+  element('ipso-repair-detail').hidden = !selected.repair;
+  if (selected.repair) {
+    const { raw, steps } = selected.repair;
+    element('ipso-before').textContent = '修复前飞行 ' + preciseHours(raw.scene.airDuration) + ' · 间距 ' + formatSpacing(raw.parameters) + '。图中虚线连接修复前后的方案。';
+    const entries = steps.map(step => {
+      const entry = document.createElement('li');
+      entry.textContent = step.text + '，飞行 ' + preciseHours(step.duration);
+      return entry;
+    });
+    element('ipso-repair-steps').replaceChildren(...entries);
+  } else {
+    element('ipso-repair-detail').open = false;
+  }
+}
+
+function chooseOptimizerItem(item, showRepair = false) {
+  if (!item) return;
+  if (optimizerViews.value === 'front' && item.type !== 'feasible') optimizerViews.value = 'all';
+  optimizer.selected = item;
+  picker.value = item.id;
+  drawOptimizerPlot();
+  drawInspection();
+  if (showRepair) element('ipso-repair-detail').open = true;
+}
+
+function drawSpacingProbabilities() {
+  const snapshot = optimizer.snapshot;
+  const index = Number(element('ipso-round').value);
+  const leaderSpacing = snapshot.leader.parameters.spacing[index];
+  const final = snapshot.generation === ipsoSettings.lastGeneration;
+  element('ipso-learning-note').textContent = final ? '最后一代保留本代抽样分布与更新后的分布，供比较。' :
+    leaderSpacing === undefined ? '本代引导者没有安排这一轮，因此该轮的抽样概率保持原值。' :
+      '本代引导者在这一轮选了 ' + leaderSpacing + ' 海里。它的间距会得到更高的下一代抽样权重。';
+  element('ipso-probabilities').innerHTML = `<div class="probability-row probability-header"><span>间距</span><span>本代抽样</span><span>${final ? '更新后' : '下一代抽样'}</span></div>` +
+    simulation.spacings.map((interval, i) => {
+      const before = snapshot.probabilities[index][i];
+      const after = snapshot.nextProbabilities[index][i];
+      const meter = value => `<span class="probability-cell"><i class="probability-track" aria-hidden="true"><i style="width:${value * 100}%"></i></i><span>${percent(value)}</span></span>`;
+      return `<div class="probability-row ${interval === leaderSpacing ? 'guide-spacing' : ''}"><b>${interval} 海里</b>${meter(before)}${meter(after)}</div>`;
+    }).join('');
+}
+
+function showGeneration(generation) {
+  const previous = optimizer.selected;
+  const snapshot = optimizer.run.snapshot(generation);
+  const { candidates, feasible, exploration, epsilon, feasibleWeight, source } = snapshot;
+  optimizer.snapshot = snapshot;
+  optimizer.items = generationItems(snapshot);
+  const slider = element('ipso-generation');
+  slider.value = snapshot.generation;
+  const label = '第 ' + snapshot.generation + ' / ' + ipsoSettings.lastGeneration + ' 代';
+  slider.setAttribute('aria-valuetext', label);
+  element('ipso-generation-label').textContent = label;
+  element('ipso-prev').disabled = snapshot.generation === 0;
+  element('ipso-next').disabled = snapshot.generation === ipsoSettings.lastGeneration;
+  element('ipso-eps').textContent = epsilon.toFixed(3) + ' h';
+  element('ipso-feasible').textContent = feasible.length + ' 个';
+  element('ipso-exploration').textContent = exploration.length + ' 个';
+  element('ipso-repaired').textContent = candidates.filter(candidate => candidate.steps.length).length + ' / ' + candidates.length;
+  element('ipso-leader').textContent = '本代引导者来自' + sourceLabels[source] + ' · 可行档案抽取权重 ' + Math.round(feasibleWeight * 100) + '%';
+  element('ipso-repair-example').disabled = !candidates.some(candidate => candidate.steps.length);
+  representativeButtons.forEach(button => { button.disabled = !feasible.length; });
+  updateCandidateOptions();
+  const retained = previous && optimizer.items.find(item => item.type === previous.type &&
+    (item.type === 'particle' ? item.id === previous.id : item.solution.key === previous.solution.key));
+  const balanced = frontRepresentatives(feasible).balanced;
+  const next = retained ?? optimizer.items.find(item => item.type === 'feasible' && item.solution === balanced) ?? optimizer.items[0];
+  chooseOptimizerItem(next);
+  drawSpacingProbabilities();
+  document.dispatchEvent(new Event('ipso-generation-change'));
+}
+
+function stopIterations() {
+  clearInterval(optimizer.timer);
+  optimizer.timer = null;
+  element('ipso-play').textContent = '▶ 连续迭代';
+}
+
+function resetOptimizer() {
+  stopIterations();
+  optimizer.selected = null;
+  const config = {
+    seed: Number(element('ipso-seed').value),
+    gamma: Number(element('ipso-gamma').value),
+    repair: element('ipso-repair').checked,
+    growth: experiment.draft.growth,
+  };
+  optimizer.run = createIpsoRun(config);
+  element('ipso-run-context').textContent = ipsoSettings.population + ' 个粒子 · λ ' + config.growth.toFixed(2) +
+    ' 海里/h（初始化时取方案 B）· γ ' + config.gamma + (config.repair ? ' · 修复已启用' : ' · 修复已关闭');
+  showGeneration(0);
+}
+
+function replayOptimizerItem() {
+  stopIterations();
+  stopComparison();
+  drawComparison();
+  const item = optimizer.selected;
+  const scene = {
+    ...item.solution.scene,
+    title: 'IPSO · ' + item.label,
+    kind: 'optimization',
+    mapSource: 'IPSO 教学模拟',
+    note: '第 ' + optimizer.snapshot.generation + ' 代选中方案 · ' +
+      (item.solution.violation <= feasibleTolerance ? '满足续航约束。' : '飞行超限 ' + preciseHours(item.solution.violation) + '，仅用于预览。'),
+  };
+  selectScene(scene, 0, true);
+  startPlayback();
+}
+
+element('ipso-seed').value = ipsoSettings.seed;
+element('ipso-gamma').value = ipsoSettings.gamma;
+element('ipso-generation').max = ipsoSettings.lastGeneration;
+element('ipso-settings').addEventListener('submit', event => {
+  event.preventDefault();
+  resetOptimizer();
+});
+element('ipso-generation').addEventListener('input', event => {
+  stopIterations();
+  showGeneration(Number(event.target.value));
+});
+for (const [id, delta] of [['ipso-prev', -1], ['ipso-next', 1]]) {
+  element(id).addEventListener('click', () => {
+    stopIterations();
+    showGeneration(optimizer.snapshot.generation + delta);
+  });
+}
+element('ipso-play').addEventListener('click', () => {
+  if (optimizer.timer !== null) {
+    stopIterations();
+    return;
+  }
+  if (optimizer.snapshot.generation === ipsoSettings.lastGeneration) showGeneration(0);
+  element('ipso-play').textContent = 'Ⅱ 暂停迭代';
+  optimizer.timer = setInterval(() => {
+    const next = optimizer.snapshot.generation + 1;
+    showGeneration(next);
+    if (next === ipsoSettings.lastGeneration) stopIterations();
+  }, 600);
+});
+optimizerViews.addEventListener('change', () => {
+  if (optimizerViews.value === 'front' && optimizer.selected.type !== 'feasible') {
+    const first = optimizer.items.find(item => item.type === 'feasible');
+    if (first) return chooseOptimizerItem(first);
+  }
+  drawOptimizerPlot();
+});
+optimizerPlot.addEventListener('click', event => {
+  const mark = event.target.closest('[data-point]');
+  if (mark) {
+    stopIterations();
+    chooseOptimizerItem(optimizer.items.find(item => item.id === mark.dataset.point));
+  }
+});
+picker.addEventListener('change', () => {
+  stopIterations();
+  chooseOptimizerItem(optimizer.items.find(item => item.id === picker.value));
+});
+for (const button of representativeButtons) {
+  button.addEventListener('click', () => {
+    stopIterations();
+    const solution = frontRepresentatives(optimizer.snapshot.feasible)[button.dataset.representative];
+    chooseOptimizerItem(optimizer.items.find(item => item.type === 'feasible' && item.solution === solution));
+  });
+}
+element('ipso-repair-example').addEventListener('click', () => {
+  stopIterations();
+  chooseOptimizerItem(optimizer.items.find(item => item.repair), true);
+});
+element('ipso-round').addEventListener('change', drawSpacingProbabilities);
+element('ipso-replay').addEventListener('click', replayOptimizerItem);
+element('ipso-send').addEventListener('click', () => {
+  stopIterations();
+  experiment.draft = validExperiment(optimizer.selected.solution.parameters);
+  showExperimentInputs();
+  updateExperiment();
+  saveExperiment('已载入选中的 IPSO 方案。');
+  element('experiment').scrollIntoView({ block: 'start' });
+  element('release-input').focus({ preventScroll: true });
+});
+for (const control of document.querySelectorAll('[data-layer]')) control.addEventListener('change', drawInspection);
+
+resetOptimizer();
+new ResizeObserver(() => {
+  if (Math.max(290, Math.round(optimizerPlot.clientWidth)) !== optimizer.chartWidth) drawOptimizerPlot();
+}).observe(optimizerPlot);
+
+
+const traceTitles = {
+  decode: '粒子解码与抽样', evaluate: '计算时间与探测指标', repair: '检查续航与修复',
+  pool: '合并可行候选', scan: '逐点判定支配关系', archive: '建立可行档案',
+  leader: '抽取引导者', move: '更新粒子位置', weights: '更新间距概率',
+  fastest: '选出最快方案', balanced: '选出折中方案', highest: '选出最高探测方案',
+};
+const tracePlayer = { frames: [], index: 0, particle: 0, timer: null, choice: null };
+const tracePlot = element('trace-chart');
+const traceNumber = value => Number(value.toFixed(4)).toString();
+const brief = solution => preciseHours(solution.scene.end) + ' / ' + percent(solution.scene.score);
+const solutionLabel = (snapshot, solution) => {
+  const i = snapshot.candidates.findIndex(item => item.solution.key === solution.key);
+  return i >= 0 ? '粒子 ' + (i + 1) : '历史档案方案';
+};
+
+function stopTrace() {
+  clearTimeout(tracePlayer.timer);
+  tracePlayer.timer = null;
+  element('trace-play').textContent = '播放计算过程';
+}
+
+function prepareTrace() {
+  stopTrace();
+  const s = optimizer.snapshot;
+  const record = s.candidates[tracePlayer.particle];
+  const frames = [];
+  const add = (key, detail = 0) => frames.push({ key, detail });
+  add('decode');
+  add('evaluate');
+  add('repair');
+  record.steps.forEach((_, index) => add('repair', index + 1));
+  add('pool');
+  s.trace.scan.forEach((_, index) => add('scan', index));
+  for (const key of ['archive', 'leader', 'move', 'weights']) add(key);
+  if (s.feasible.length) for (const key of ['fastest', 'balanced', 'highest']) add(key);
+  tracePlayer.frames = frames;
+  tracePlayer.index = 0;
+  element('trace-frame').max = frames.length - 1;
+  const menu = element('trace-section');
+  menu.replaceChildren(...Object.keys(traceTitles).filter(key => frames.some(frame => frame.key === key))
+    .map(key => new Option(traceTitles[key], key)));
+  renderTrace();
+}
+
+function drawTraceChart(background, front, focus, witness) {
+  const width = Math.max(275, tracePlot.clientWidth || 600);
+  const height = width < 420 ? 230 : 275;
+  tracePlot.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const x = h => 47 + (width - 68) * h / 28;
+  const y = score => height - 34 - score * (height - 55);
+  const xy = item => [x(item.scene.end), y(item.scene.score)];
+  let svg = '';
+  for (const h of [0, 4, 8, 12, 16, 20, 24, 28]) {
+    svg += `<path class="plot-line" d="M${x(h)} 21V${y(0)}"/><text x="${x(h)}" y="${height - 18}" text-anchor="middle">${h}</text>`;
+  }
+  for (const p of [0, .25, .5, .75, 1]) {
+    svg += `<path class="plot-line" d="M47 ${y(p)}H${x(28)}"/><text x="41" y="${y(p) + 4}" text-anchor="end">${Math.round(p * 100)}%</text>`;
+  }
+  svg += `<text x="47" y="13">累计探测指标</text><text x="${width / 2}" y="${height - 2}" text-anchor="middle">总任务时间（小时）</text>`;
+  for (const item of background) {
+    const [cx, cy] = xy(item);
+    svg += `<circle cx="${cx}" cy="${cy}" r="3.8" fill="#99abaf"/>`;
+  }
+  if (front.length) svg += `<polyline class="front-line" points="${front.map(item => xy(item).join(',')).join(' ')}"/>`;
+  for (const item of front) {
+    const [cx, cy] = xy(item);
+    svg += `<path transform="translate(${cx} ${cy})" d="M0-5 5 0 0 5 -5 0Z" fill="#166d60"/>`;
+  }
+  if (focus && witness) {
+    const [ax, ay] = xy(focus);
+    const [bx, by] = xy(witness);
+    svg += `<path d="M${ax} ${ay}L${bx} ${by}" fill="none" stroke="#ba7436" stroke-dasharray="4 3"/><rect x="${bx-5}" y="${by-5}" width="10" height="10" fill="#fff3da" stroke="#985715" stroke-width="2"/>`;
+  }
+  if (focus) {
+    const [cx, cy] = xy(focus);
+    svg += `<circle class="trace-ring" cx="${cx}" cy="${cy}" r="8" stroke="#17435a" stroke-width="2.5" fill="none"/>`;
+  }
+  tracePlot.innerHTML = svg;
+}
+
+function traceContent(frame, s, record) {
+  const { key, detail } = frame;
+  const motion = s.trace.motion[tracePlayer.particle];
+  const raw = record.raw;
+  const result = record.solution;
+  const p = '粒子 ' + (tracePlayer.particle + 1);
+  const all = s.candidates.map(candidate => candidate.solution);
+  const out = { heading: traceTitles[key], text: '', rows: [], background: all, front: [], focus: result, witness: null, choice: null };
+  if (key === 'decode') {
+    out.background = s.candidates.map(candidate => candidate.raw);
+    out.focus = raw;
+    out.text = p + ' 的位置给出放飞时间与轮数，各轮再按本代分布抽取航线间距。灰点是本代初始提案，圆环标出正在跟踪的粒子。';
+    out.rows = ['放飞 ' + traceNumber(motion.before[0]) + ' → ' + raw.parameters.release + ' h；轮数 ' + traceNumber(motion.before[1]) + ' → ' + raw.parameters.spacing.length,
+      ...record.draws.map((draw, i) => {
+        const k = simulation.spacings.indexOf(raw.parameters.spacing[i]);
+        const low = s.probabilities[i].slice(0, k).reduce((sum, weight) => sum + weight, 0);
+        return '第 ' + (i + 1) + ' 轮：随机数 ' + draw.toFixed(4) + ' 落在 [' + low.toFixed(4) + ', ' + (low + s.probabilities[i][k]).toFixed(4) + ')，抽得 ' + raw.parameters.spacing[i] + ' 海里';
+      })];
+  } else if (key === 'evaluate') {
+    out.focus = raw;
+    out.background = s.candidates.map(candidate => candidate.raw);
+    out.text = '用同一搜救模型评价 ' + p + '。横坐标从接警算到回收，纵坐标累加各轮对剩余未探测概率的贡献。';
+    out.rows = ['总时间 = 放飞前 ' + preciseHours(raw.scene.release) + ' + 空中 ' + preciseHours(raw.scene.airDuration) + ' = ' + preciseHours(raw.scene.end),
+      '各轮新增 ' + raw.scene.rounds.map(round => (100 * round.contribution).toFixed(2)).join(' + ') + ' 个百分点，累计 ' + percent(raw.scene.score)];
+  } else if (key === 'repair') {
+    const step = record.steps[detail - 1];
+    out.focus = step?.solution ?? raw;
+    out.text = step ? step.text + '。重新计算后，飞行时间为 ' + preciseHours(step.duration) + '。' :
+      p + ' 原始飞行时间为 ' + preciseHours(raw.scene.airDuration) + '，续航上限为 9 h。';
+    const duration = step?.duration ?? raw.scene.airDuration;
+    out.rows = ['CV = max(0, 飞行时间 − 9) = ' + preciseHours(Math.max(0, duration - 9)),
+      record.steps.length ? '修复进度 ' + detail + ' / ' + record.steps.length + '。前后方案分别为 ' + brief(raw) + ' 和 ' + brief(result) :
+        (raw.violation <= feasibleTolerance ? '满足续航，直接参与筛选。' : '本次关闭修复，按实际超限量筛选。')];
+    if (step) out.witness = record.steps[detail - 2]?.solution ?? raw;
+  } else if (key === 'pool') {
+    const strict = all.filter(item => item.violation <= feasibleTolerance);
+    out.focus = null;
+    out.background = s.trace.scan.map(entry => entry.solution);
+    out.text = '上一代可行档案与本代满足续航的方案合并。相同参数只比较一次，再按总时间从短到长排列；时间相同时先比较探测指标较高的方案。';
+    out.rows = ['历史 ' + s.trace.prior.length + ' + 本代可行 ' + strict.length + ' → 去重后 ' + s.trace.scan.length + ' 个待比较点',
+      '本代 ε = ' + s.epsilon.toFixed(3) + ' h。轻微超限点可进入探索档案，严格可行前沿只接收满足续航的点。'];
+  } else if (key === 'scan') {
+    const entry = s.trace.scan[detail];
+    const b = entry.witness;
+    const a = entry.solution;
+    out.background = s.trace.scan.map(item => item.solution);
+    out.front = s.trace.scan.slice(0, detail + 1).filter(item => item.accepted).map(item => item.solution);
+    out.focus = a;
+    out.witness = b;
+    out.heading = '扫描 ' + (detail + 1) + ' / ' + s.trace.scan.length + ' · ' + (entry.accepted ? '保留' : '舍去');
+    const tie = b && a.scene.score === b.scene.score && a.scene.end === b.scene.end;
+    out.text = !b ? '这是按任务时间排序后的第一个点，先把它放进前沿。' : entry.accepted ?
+      '当前点提高了已扫描点中的最高探测指标。此前的点都无法同时在时间和探测上胜过它，保留。' :
+      tie ? '两点的目标值完全相同，可行档案只保留一个代表。' : '对照点耗时不多于当前点，探测指标也不低于当前点，且至少一项更优。它支配当前点，当前点被舍去。';
+    const values = item => traceNumber(item.scene.end) + ' h / ' + traceNumber(item.scene.score * 100) + '%';
+    out.rows = ['本代已逐点处理 ' + (detail + 1) + ' / ' + s.trace.scan.length + ' 个候选。',
+      '圆环 · 当前 ' + solutionLabel(s, a) + '：' + values(a),
+      b ? '方框 · 已扫描点中的最高探测方案：' + values(b) : '目前只有一个已扫描点。'];
+  } else if (key === 'archive') {
+    const accepted = s.trace.scan.filter(item => item.accepted).length;
+    out.focus = null;
+    out.front = s.feasible;
+    out.text = '扫描结束后，保留非支配点。若超过档案容量，按相邻点在时间轴和探测轴上的归一化间距保留分布较疏的点和两个端点。';
+    out.rows = ['本代粒子数 ' + ipsoSettings.population + '。历史可行档案 ' + s.trace.prior.length + ' + 本代可行方案 → ' + s.trace.scan.length + ' 个唯一候选。',
+      '扫描保留 ' + accepted + ' → 容量筛选后 ' + s.feasible.length + '（上限 ' + ipsoSettings.archiveSize + '）。探索档案另存 ' + s.exploration.length + ' 个轻微超限方案。'];
+    if (s.trace.crowding) {
+      const removed = s.trace.crowding.filter(item => !s.feasible.includes(item.solution));
+      const kept = s.trace.crowding.filter(item => s.feasible.includes(item.solution) && Number.isFinite(item.gap));
+      const sample = removed.reduce((a, b) => a.gap < b.gap ? a : b);
+      out.rows.push('容量筛选舍去 ' + removed.length + ' 个点。例如 ' + brief(sample.solution) + ' 的邻点间距为 ' + sample.gap.toFixed(4) +
+        '，保留的内部点最小间距为 ' + Math.min(...kept.map(item => item.gap)).toFixed(4) + '。');
+    }
+  } else if (key === 'leader') {
+    out.front = s.feasible;
+    out.focus = s.leader;
+    out.text = '先按本代权重抽取档案，再从其中抽取引导者。若抽中的档案为空，就尝试另一份档案。';
+    out.rows = ['随机数 ' + s.trace.leaderDraw.toFixed(4) + '，可行档案抽取权重 ' + percent(s.feasibleWeight),
+      '实际来源：' + sourceLabels[s.source] + '；引导者目标值 ' + brief(s.leader)];
+  } else if (key === 'move') {
+    out.front = s.feasible;
+    out.witness = s.leader;
+    out.text = p + ' 先按 ε 可行性与支配关系更新个人最佳，再将惯性、朝个人最佳的移动、朝引导者的移动相加，得到新速度。';
+    out.rows = ['个人最佳：' + (motion.oldBest ? brief(motion.oldBest) : '首次评估') + ' → ' + brief(motion.best),
+      ...motion.terms.map((terms, axis) => (axis ? '轮数' : '放飞时间') + '速度：' + terms.map(traceNumber).join(' + ') + ' = ' + traceNumber(motion.velocity[axis]) +
+        '，位置 ' + traceNumber(motion.before[axis]) + ' → ' + traceNumber(motion.after[axis]) + '（限幅后）')];
+  } else if (key === 'weights') {
+    out.focus = s.leader;
+    out.front = s.feasible;
+    out.text = '引导者选用的间距获得概率强化，其他间距保留抽样机会。下一代粒子按更新后的分布抽样。';
+    out.rows = s.leader.parameters.spacing.map((spacing, i) => {
+      const j = simulation.spacings.indexOf(spacing);
+      return '第 ' + (i + 1) + ' 轮 · ' + spacing + ' 海里：' + percent(s.probabilities[i][j]) + ' → ' + percent(s.nextProbabilities[i][j]);
+    });
+  } else {
+    const reps = frontRepresentatives(s.feasible);
+    out.front = s.feasible;
+    out.focus = reps[key];
+    out.choice = reps[key];
+    out.text = key === 'fastest' ? '取可行档案里总任务时间最短的点。' : key === 'highest' ? '取可行档案里累计探测指标最高的点。' : '以当前前沿的最快时间和最高探测指标组成理想点。分别归一化两项差距，选欧氏距离最小的方案。';
+    out.rows = ['选中 ' + brief(out.focus) + '，放飞 ' + decimal(out.focus.parameters.release) + ' h，间距 ' + formatSpacing(out.focus.parameters)];
+    if (key === 'balanced') {
+      const first = reps.fastest.scene, last = reps.highest.scene, chosen = out.focus.scene;
+      const t = (chosen.end - first.end) / (last.end - first.end || 1);
+      const pGap = (last.score - chosen.score) / (last.score - first.score || 1);
+      out.rows.push('归一化差距：时间 ' + t.toFixed(3) + '，探测 ' + pGap.toFixed(3) + '，距离 ' + Math.hypot(t, pGap).toFixed(3));
+    }
+  }
+  return out;
+}
+
+function renderTrace() {
+  const { frames, index, particle } = tracePlayer;
+  const frame = frames[index], snapshot = optimizer.snapshot;
+  const content = traceContent(frame, snapshot, snapshot.candidates[particle]);
+  tracePlayer.choice = content.choice;
+  element('trace-section').value = frame.key;
+  element('trace-frame').value = index;
+  element('trace-count').textContent = '第 ' + snapshot.generation + ' 代 · 步骤 ' + (index + 1) + ' / ' + frames.length;
+  element('trace-back').disabled = index === 0;
+  element('trace-next').disabled = index === frames.length - 1;
+  element('trace-heading').textContent = content.heading;
+  element('trace-description').textContent = content.text;
+  element('trace-values').replaceChildren(...content.rows.map(value => {
+    const line = document.createElement('p');
+    line.textContent = value;
+    return line;
+  }));
+  element('trace-pick').hidden = !content.choice;
+  element('trace-legend').textContent = '灰点：候选　◆ 已保留前沿　○ 当前点' + (content.witness ? '　□ 对照点' : '');
+  drawTraceChart(content.background, content.front, content.focus, content.witness);
+}
+
+function seekTrace(index) {
+  stopIterations();
+  stopTrace();
+  tracePlayer.index = index;
+  renderTrace();
+}
+
+element('trace-back').onclick = () => seekTrace(tracePlayer.index - 1);
+element('trace-next').onclick = () => seekTrace(tracePlayer.index + 1);
+element('trace-frame').oninput = event => seekTrace(Number(event.target.value));
+element('trace-section').onchange = event => seekTrace(tracePlayer.frames.findIndex(frame => frame.key === event.target.value));
+element('trace-particle').replaceChildren(...optimizer.snapshot.candidates.map((_, i) => new Option('粒子 ' + (i + 1), i)));
+element('trace-particle').onchange = event => {
+  stopIterations();
+  tracePlayer.particle = Number(event.target.value);
+  prepareTrace();
+};
+element('trace-play').onclick = () => {
+  if (tracePlayer.timer !== null) return stopTrace();
+  stopIterations();
+  if (tracePlayer.index === tracePlayer.frames.length - 1) tracePlayer.index = 0;
+  renderTrace();
+  element('trace-play').textContent = '暂停计算过程';
+  function tick() {
+    if (tracePlayer.index === tracePlayer.frames.length - 1) {
+      if (!element('trace-continue').checked || optimizer.snapshot.generation === ipsoSettings.lastGeneration) return stopTrace();
+      showGeneration(optimizer.snapshot.generation + 1);
+      element('trace-play').textContent = '暂停计算过程';
+    } else {
+      tracePlayer.index++;
+    }
+    renderTrace();
+    if (tracePlayer.index === tracePlayer.frames.length - 1 &&
+      (!element('trace-continue').checked || optimizer.snapshot.generation === ipsoSettings.lastGeneration)) return stopTrace();
+    tracePlayer.timer = setTimeout(tick, tracePlayer.frames[tracePlayer.index].key === 'scan' ? 2200 : 2400);
+  }
+  tracePlayer.timer = setTimeout(tick, 1600);
+};
+element('trace-pick').onclick = () => {
+  stopTrace();
+  const item = optimizer.items.find(item => item.type === 'feasible' && item.solution === tracePlayer.choice);
+  chooseOptimizerItem(item);
+  element('ipso-candidate').focus();
+};
+document.addEventListener('ipso-generation-change', prepareTrace);
+const firstRepair = optimizer.snapshot.candidates.findIndex(candidate => candidate.steps.length);
+tracePlayer.particle = Math.max(0, firstRepair);
+element('trace-particle').value = tracePlayer.particle;
+prepareTrace();
+let traceWidth = 0;
+new ResizeObserver(() => {
+  if (tracePlot.clientWidth !== traceWidth) {
+    traceWidth = tracePlot.clientWidth;
+    renderTrace();
+  }
+}).observe(tracePlot);
+
+})();
+</script>
+</body>
+</html>
